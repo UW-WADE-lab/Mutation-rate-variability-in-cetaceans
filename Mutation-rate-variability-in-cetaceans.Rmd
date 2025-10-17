@@ -1,6 +1,6 @@
 ---
 title: "Mutation rate evolution in cetacean genomes: understanding drivers of variability and observation bias in estimates of genomic mutation rate"
-author: "Amy M. Van Cise^1^, Sophie Garrote^1^, Phillip A. Morin^2\\*^"
+author: "Amy M. Van Cise^1^, Sophia A. Garrote^1^, Phillip A. Morin^2\\*^"
 
 
 output: 
@@ -90,7 +90,7 @@ To understand how evolutionary processes and observation bias affect contemporar
 
 ### Sample and reference genome preparation {-}
 
-We use publicly available whole genome sequence (WGS) data from 14 cetacean species representing the breadth of cetacean phylogenetic diversity. Shotgun WGS or Arima Hi-C (Arima Genomics, Inc) chromatin-linked data were obtained from NCBI Genbank using SRAToolkit (v. 3.0.7, https://github.com/ncbi/sra-tools), or from the European Nucleotide Archive (Table 1). Sequence files were quality filtered using BBduk in BBtools (https://jgi.doe.gov/data-and-tools/software-tools/bbtools/REF)prior to read mapping.
+We use publicly available whole genome sequence (WGS) data from 19 cetacean species representing the breadth of cetacean phylogenetic diversity. Shotgun WGS or Arima Hi-C (Arima Genomics, Inc) chromatin-linked data were obtained from NCBI Genbank using SRAToolkit (v. 3.0.7, https://github.com/ncbi/sra-tools), or from the European Nucleotide Archive (Table 1). Sequence files were quality filtered using BBduk in BBtools (https://jgi.doe.gov/data-and-tools/software-tools/bbtools/) prior to read mapping.
 
 In order to test for the effect of reference genome on the resulting substitution rate, we selected four reference genomes to represent three divergence times: a deeply diverged taxon, a recently diverged taxon, and an intermediate taxon (Table 2). The deeply diverged taxon is represented by the hippopotamus (*Hippopotamus amphibius*, divergence from all cetacea = approx. 53 MYA), and the intermediate taxon is represented by the pygmy sperm whale (*Kogia breviceps*, divergence from other cetacea approx. 34-37 MYA). We selected two species to represent the recently diverged taxon: the killer whale (*Orcinus orca*, divergence from other odontocetes approx. 11-20 MYA) is used for all odontocetes, and the North Atlantic right whale (*Eubalaena glacialis*, divergence from other mysticetes approx. 23-27 MYA) is used for all mysticetes. Exact divergence dates for each species-reference combination are listed in Supplemental Table S1.
 
@@ -114,7 +114,7 @@ pander(reference_table_data, split.table = Inf, caption = "Table 2. Species abbr
 
 ### Sample alignment {-}
 
-Genomic datasets from 19 cetacean species were first aligned to the the pygmy sperm whale, which we chose to represent an "intermediate" divergence time from both mysticetes and odontocetes. We then repeated sequence alignment for each species using the hippopotamus as a deeply diverged reference, and either the killer whale (odontocetes) or the North Atlantic right whale (mysticetes) as a recently diverged reference (Table 1). This resulted in a total of three sequence alignments for each of the 19 species included in the study. The pygmy sperm whale, North Atlantic right whale, and killer whale were each excluded from self-alignment, so that each of these three species have two alignments rather than three.
+Genomic datasets from 19 cetacean species were first aligned to the pygmy sperm whale, which we chose to represent an "intermediate" divergence time from both mysticetes and odontocetes. We then repeated sequence alignment for each species using the hippopotamus as a deeply diverged reference, and either the killer whale (odontocetes) or the North Atlantic right whale (mysticetes) as a recently diverged reference (Table 1). This resulted in a total of three sequence alignments for each of the 19 species included in the study. The pygmy sperm whale, North Atlantic right whale, and killer whale were each excluded from self-alignment, so that each of these three species have two alignments rather than three.
 
 The alignment pipeline, regardless of sequencing approach, comprised six steps: 1) align sample sequence data to reference, 2) sort aligned genome, 3) remove duplicate sequences, 4) mask repeat regions, 5) index genome, 6) call genotypes and filter variants by read depth. All alignment scripts can be found at https://github.com/UW-WADE-lab/Whole-Genome-Alignment.
 
@@ -184,7 +184,7 @@ We also consider the effect of variability in two estimated parameters that are 
 
 ## Results {-}
 
-For each combination of species and reference genome, we generated 18 estimates of whole-genome substitution rate by varying estimates of divergence date, ancestral heterozygosity, and annual vs. generational substitution rate estimates. Using the pygmy sperm whale reference genome, divergence date from McGowen et al. [-@mcgowen_etal20], and without correcting for ancestral heterozygosity, we also generated an estimate of substitution rate at each chromosome (n = 20 autosomes plus X chromosome), in both coding and non-coding regions (n = 2 per species), and at maximum read depths of 100-500 (n = 50 per species).
+For each combination of species and reference genome, we generated 18 estimates of whole-genome substitution rate by varying estimates of divergence date, ancestral heterozygosity, and annual vs. generational substitution rate estimates. Using the pygmy sperm whale reference genome, divergence date from McGowen et al. [-@mcgowen_etal20], and without correcting for ancestral heterozygosity, we also generated an estimate of substitution rate at each chromosome (n = 20 autosomes plus X chromosome), in both coding and non-coding regions (n = 2 per species), and at maximum read depths of 20, 30, 40...500 (n = 50 per species).
 
 Whole genome substitution rate varies among individual species included in the study; rates largely fall between previously published average estimates for mysticetes and odontocetes (Figure 1).
 
@@ -193,6 +193,7 @@ Whole genome substitution rate varies among individual species included in the s
 <br>
 
 ```{r whole_genome_rate, fig.align = "center", fig.height = 5, fig.width = 10, fig.cap = "Figure 1. Left: Whole genome annual substitution rate for each cetacean species included in the study, colored by species. Warm colors = mysticetes. Cool colors = odontocetes. Reference distance shown by shape. Species abbreviation codes as in Table 1. Average annual mysticete and odontocete substitution rate estimates from Dornburg et al. 2012 (UCLN model) shown as dashed and dot-dash lines, respectively. Images from phylopic.org. Right: Difference in substitution rates between odontocetes (blue) and mysticetes (yellow) across three divergence time strata."}
+
 minke <- get_phylopic(uuid = get_uuid(name ="Balaenoptera acutorostrata",n=2)[2])
 blue <- get_phylopic(uuid = get_uuid(name = "Balaenoptera musculus",n=2)[1])
 rice <- get_phylopic(uuid = get_uuid(name = "Balaenoptera brydei"))
@@ -231,25 +232,25 @@ ggplot(aes(x=rate,y=abbrev, color = species)) +
         axis.title.x = element_text(margin = margin(t=12,r=0,b=5,l=0))) +
   geom_vline(aes(xintercept=9.1e-10), linetype="dotdash") +
   geom_vline(aes(xintercept=2.2e-10), linetype="dashed") +
+  add_phylopic(Kbre, x = 1.15e-10, y = 19, width = NA, height = 0.3) +
+  add_phylopic(Psin, x = 1.15e-10, y = 18, width = NA, height = 0.3) +
+  add_phylopic(Scoe, x = 1.15e-10, y = 17, width = NA, height = 0.45) +
+  add_phylopic(Ddel, x = 1.15e-10, y = 16, width = NA, height = 0.4) +
+  add_phylopic(Lalb, x = 1.15e-10, y = 15, width = NA, height = 0.4) +
+  add_phylopic(Pele, x = 1.15e-10, y = 14, width = NA, height = 0.4) +
+  add_phylopic(Ggri, x = 1.15e-10, y = 13, width = NA, height = 0.6) +
+  add_phylopic(Pcra, x = 1.15e-10, y = 12, width = NA, height = 0.45) +
+  add_phylopic(Gmel, x = 1.15e-10, y = 11, width = NA, height = 0.45) +
+  add_phylopic(Oorc, x = 1.15e-10, y = 10, width = NA, height = 0.7) +
+  add_phylopic(Igeo, x = 1.15e-10, y = 9, width = NA, height = 0.3) +
+  add_phylopic(Mden, x = 1.15e-10, y = 8, width = NA, height = 0.4) +
+  add_phylopic(Hamp, x = 1.15e-10, y = 7, width = NA, height = 0.4) +
   add_phylopic(minke, x = 1.15e-10, y = 6, width = NA, height = 0.6) +
-  add_phylopic(blue, x = 1.24e-10, y = 1, width = NA, height = 0.9) +
   add_phylopic(rice, x = 1.2e-10, y = 5, width = NA, height = 0.6) +
-  add_phylopic(Ddel, x = 1.15e-10, y = 17, width = NA, height = 0.5) +
+  add_phylopic(Mnov, x = 1.15e-10, y = 4, width = NA, height = 0.8) +
   add_phylopic(Egla, x = 1.2e-10, y = 3, width = NA, height = 0.8) +
   add_phylopic(Erob, x = 1.2e-10, y = 2, width = NA, height = 0.7) +
-  add_phylopic(Hamp, x = 1.15e-10, y = 7, width = NA, height = 0.4) +
-  add_phylopic(Igeo, x = 1.15e-10, y = 9, width = NA, height = 0.3) +
-  add_phylopic(Kbre, x = 1.15e-10, y = 14, width = NA, height = 0.3) +
-  add_phylopic(Mden, x = 1.15e-10, y = 8, width = NA, height = 0.4) +
-  add_phylopic(Oorc, x = 1.15e-10, y = 10, width = NA, height = 0.7) +
-  add_phylopic(Pele, x = 1.15e-10, y = 15, width = NA, height = 0.4) +
-  add_phylopic(Psin, x = 1.15e-10, y = 19, width = NA, height = 0.3) +
-  add_phylopic(Scoe, x = 1.15e-10, y = 18, width = NA, height = 0.4) +
-  add_phylopic(Lalb, x = 1.15e-10, y = 16, width = NA, height = 0.25) +
-  add_phylopic(Mnov, x = 1.15e-10, y = 4, width = NA, height = 0.8) +
-  add_phylopic(Pcra, x = 1.15e-10, y = 12, width = NA, height = 0.4) +
-  add_phylopic(Ggri, x = 1.15e-10, y = 13, width = NA, height = 0.5) +
-  add_phylopic(Gmel, x = 1.15e-10, y = 11, width = NA, height = 0.4) +
+  add_phylopic(blue, x = 1.24e-10, y = 1, width = NA, height = 0.9) +
   scale_color_manual(values = species_pal) +
   #xlim(1.05e-10, 9.5e-10) +
   labs(shape = "Reference\nDistance") +
@@ -263,8 +264,12 @@ right <- mult_refs_year %>%
   geom_boxplot(aes(color = infraorder, alpha = 0.6), position = position_dodge(width = 0.2)) +
   #facet_wrap(~time_step, scales = "free_y") +
   labs(x="Reference genome", y="Subsitutions/site/year") +
-  scale_color_manual(values=c("#297A8EFF","#FDAE32FF"), name = "suborder") +
-  scale_fill_manual(values=c("#297A8EFF","#FDAE32FF"), name = "suborder") +
+  scale_color_manual(values=pnw_palette(n=6,name="Cascades")[c(3,6)],
+                     name = "suborder") +
+  scale_fill_manual(values=pnw_palette(n=6,name="Cascades")[c(3,6)],
+                     name = "suborder") +
+  #scale_color_manual(values=c("#297A8EFF","#FDAE32FF"), name = "suborder") +
+  #scale_fill_manual(values=c("#297A8EFF","#FDAE32FF"), name = "suborder") +
   scale_alpha(guide="none") +
   theme_light() +
   theme(text = element_text(size = 14)) +
@@ -281,25 +286,32 @@ species_mrate_plot | right + plot_layout(guides = "collect") & theme(legend.posi
 
 ### Phylogenetic or demographic effects on substitution rate
 
-We first examined the effect of phylogenetic inertia on substitution rate, and found that annual substitution rate was significantly different between the two cetacean suborders (ANOVA p = `r format(summary(infraorder_anova_year)[[1]][1,5], digits = 2)`, F = `r round(summary(infraorder_anova_year)[[1]][["F value"]][1],digits = 2)`, Figure 2) and accounts for approximately `r round(summary(infraorder_anova_year)[[1]][1,2]/(summary(infraorder_anova_year)[[1]][1,2]+summary(infraorder_anova_year)[[1]][2,2]), digits = 2)*100`% of annual substitution rate variability, with substitution rates that were significantly lower in mysticetes than in odontocetes.
+We first examined the effect of phylogenetic inertia on substitution rate, and found that annual substitution rate was significantly different between the two cetacean suborders (ANOVA p = `r format(summary(infraorder_aov_year)[[1]][1,5], digits = 2)`, F = `r round(summary(infraorder_aov_year)[[1]][["F value"]][1],digits = 2)`, Figure 2) and accounts for approximately `r round(summary(infraorder_aov_year)[[1]][1,2]/(summary(infraorder_aov_year)[[1]][1,2]+summary(infraorder_aov_year)[[1]][2,2]), digits = 2)*100`% of annual substitution rate variability, with substitution rates that were significantly lower in mysticetes than in odontocetes.
 
-We then re-analyzed substitution rate between suborders using generational substitution rates, and found no significant differentiation (ANOVA p = `r format(summary(infraorder_anova_gen)[[1]][1,5], digits = 2)`, Figure 2). Further, the observed pattern in substitution rate differentiation between suborders is flipped, with a higher mean generational substitution rate in the mysticetes than in the odontocetes.
+We then re-analyzed substitution rate between suborders using generational substitution rates, and found no significant differentiation (ANOVA p = `r format(summary(infraorder_aov_gen)[[1]][1,5], digits = 2)`, Figure 2). Further, the observed pattern in substitution rate differentiation between suborders is flipped, with a higher mean generational substitution rate in the mysticetes than in the odontocetes.
 
-When examining the effect of maximum lifespan, asymptotic length, and generation time on annual substitution rate, while controlling for phylogenetic inertia, the model with the lowest AIC included only lifespan but it was not a significant parameter (p = 0.97). However, when considering generational substitution rate using maximum lifespan and asymptotic length as the predictor variables - again controlling for phylogenetic inertia - we found that the AIC-selected model included a significant positive effect of maximum lifespan (p = `r round(lifespan_tTable[2,4], 6)`, Figure 2), such that generational substitution rate increases with increasing maximum lifespan. Models including asymptotic length had higher AIC values than the model with lifespan as the only parameter; it follows that asymptotic length was not a significant predictor of generational substitution rate when considered as the only model parameter or in combination with maximum lifespan. 
+All three of maximum lifespan, asymptotic length, and generation time were found to be significant (p<0.05) drivers of annual mutation rate, controlling for phylogenetic inertia, in the AIC-selected model (AIC = `r round(pgls_year_models$AIC[4])`). Maximum lifespan had a relatively small positive effect on annual mutation rate, while asymptotic length and generation time both had relatively larger negative effects on annual mutation rate. Figure 2 illustrates the observed decrease in annual mutation rates with increasing generation time, which was the covariate with lowest p-value (p = `r round(lifespan_year_tTable[4,4], 3)`).
+
+Maximum lifespan was a significant positive driver of generational substitution rate in the AIC-selected model, again controlling for phylogenetic inertia (p = `r round(lifespan_tTable[2,4], 5)`, Figure 2). Models including asymptotic length had higher AIC values than the model with lifespan as the only parameter; it follows that asymptotic length was not a significant predictor of generational substitution rate when considered as the only model parameter or in combination with maximum lifespan. 
 
 <br>
 
 <br>
 
-```{r phylogenic_effects, cache = FALSE, fig.width = 10, fig.height = 5, fig.align = "center", fig.cap = "Figure 2. Top: Variability in annual (left) and generational (right) substitution rate estimated in two suborders. Bottom: Phylogeny-controlled linear trend in generational substitution rate by species' asymptotic lifespan."}
+```{r phylogenic_effects, cache = FALSE, fig.width = 10, fig.height = 5, fig.align = "center", fig.cap = "Figure 2. Top: Variability in annual (left) and generational (right) substitution rate estimated in two suborders. Bottom: Phylogeny-controlled linear trend in annual subsitution rate by species' generation time (left) and generational substitution rate by species' asymptotic lifespan (right). Points are colored by species in the top two plots and by suborder in the bottom two plots."}
 
 fig8a <- ggplot(data=species_mrate_year, aes(x=as.factor(infraorder), y=rate, fill=infraorder, color=infraorder)) +
   geom_boxplot(alpha = 0.6, outliers = FALSE) +
   labs(x=NULL, y="Subsitutions/site/year") +
   theme_light() +
   theme(text = element_text(size = 14)) +
-  scale_color_manual(values=c("#FDAE32FF", "#297A8EFF"), name = "suborder") +
-  scale_fill_manual(values=c("#FDAE32FF", "#297A8EFF"), name = "suborder") +
+  scale_color_manual(values=pnw_palette(n=6,name="Cascades")[c(3,6)],
+                     name = "suborder") +
+  scale_fill_manual(values=pnw_palette(n=6,name="Cascades")[c(3,6)],
+                     name = "suborder") +
+  #scale_color_manual(values=c("#FDAE32FF", "#297A8EFF"), name = "suborder") +
+  
+  #scale_fill_manual(values=c("#FDAE32FF", "#297A8EFF"), name = "suborder") +
   theme(plot.margin = unit(c(10,30,0,0), 'pt'), 
         axis.title.y = element_text(margin = margin(t=0,r=12,b=0,l=5)),
         axis.title.x = element_text(margin = margin(t=12,r=0,b=5,l=0)),
@@ -311,11 +323,15 @@ fig8a <- ggplot(data=species_mrate_year, aes(x=as.factor(infraorder), y=rate, fi
 
 fig8c <- ggplot(data=species_mrate_gen, aes(x=infraorder, y=rate, fill=infraorder, color=infraorder)) +
   geom_boxplot(alpha = 0.6, outliers = FALSE) +
-  labs(x=NULL, y="Subsitutions/site/generation") +
+  labs(x=NULL, y="Subsitutions/site/gen") +
   theme_light() +
   theme(text = element_text(size = 14)) +
-  scale_color_manual(values=c("#FDAE32FF", "#297A8EFF"), name = "suborder") +
-  scale_fill_manual(values=c("#FDAE32FF", "#297A8EFF"), name = "suborder") +
+  scale_color_manual(values=pnw_palette(n=6,name="Cascades")[c(3,6)],
+                     name = "suborder") +
+  scale_fill_manual(values=pnw_palette(n=6,name="Cascades")[c(3,6)],
+                     name = "suborder") +
+  #scale_color_manual(values=c("#FDAE32FF", "#297A8EFF"), name = "suborder") +
+  #scale_fill_manual(values=c("#FDAE32FF", "#297A8EFF"), name = "suborder") +
   theme(plot.margin = unit(c(10,30,0,0), 'pt'), 
         axis.title.y = element_text(margin = margin(t=0,r=12,b=0,l=5)),
         axis.title.x = element_text(margin = margin(t=12,r=0,b=5,l=0)), 
@@ -384,54 +400,10 @@ fig8c <- ggplot(data=species_mrate_gen, aes(x=infraorder, y=rate, fill=infraorde
 #   geom_quasirandom(aes(color = species, dodge.width = 0.000001)) +
 #   scale_color_manual(values = species_pal) +
 #   scale_x_discrete(guide = guide_axis(n.dodge=2))
-# 
-# top <- wrap_elements((fig8a + inset_element(fig8ainset, 0.002, 0.61, 0.4, 0.99)) + (fig8c + inset_element(fig8cinset, 0.002, 0.002, 0.4, 0.35))) +
-#   labs(tag = "Infraorder") +
-#   theme(
-#     plot.tag = element_text(size = rel(1.3)),
-#     plot.tag.position = "bottom"
-#   )
-# 
-# bottom <- wrap_elements(fig8b + fig8d) +
-#   labs(tag = "Family") +
-#   theme(
-#     plot.tag = element_text(size = rel(1.3)),
-#     plot.tag.position = "bottom"
-#   )
-# 
-# left <- wrap_elements((fig8a + inset_element(fig8ainset, 0.002, 0.61, 0.4, 0.99))) +
-#   labs(tag = "Mutations/site/year") +
-#   theme(
-#     plot.tag = element_text(size = rel(1.3), angle = 90),
-#     plot.tag.position = "left"
-#   )
-# 
-# right <- wrap_elements((fig8c + inset_element(fig8cinset, 0.002, 0.002, 0.4, 0.35))) +
-#   labs(tag = "Mutations/site/generation") +
-#   theme(
-#     plot.tag = element_text(size = rel(1.3), angle = 90),
-#     plot.tag.position = "left"
-#   )
 
-mrate_life_lm_plot <- ggplot(data = species_mrate_gen) +
-  geom_point(aes(x = lifespan, y = rate, color = infraorder), size = 3) +
-  theme_light() +
-  geom_abline(slope = coef(lifespan_pgls_gen)[2],
-              intercept = coef(lifespan_pgls_gen)[1]) +
-  geom_ribbon(data = ci, aes(x= x, ymin = ymin, 
-                                  ymax = ymax), alpha = 0.3, fill = "grey50")+
-  xlim(20,150)+
-  ylim(0,1.3e-8) +
-  labs(x="Lifespan", y="Subsitutions/site/generation") +
-  theme_light() +
-  theme(text = element_text(size = 14)) +
-  theme(plot.margin = unit(c(10,30,0,0), 'pt'), 
-        axis.title.y = element_text(margin = margin(t=0,r=12,b=0,l=5)),
-        axis.title.x = element_text(margin = margin(t=12,r=0,b=5,l=0))) +
-  scale_color_manual(values=c("#FDAE32FF", "#297A8EFF"),
-                     name = "suborder")
 
-(fig8a + fig8c) / mrate_life_lm_plot 
+((fig8a | fig8c) / (mrate_gentime_year_plot | mrate_life_lm_plot)) + plot_layout(axes = "collect_y", guides = "collect")
+                   
 ```
 
 <br>
@@ -441,20 +413,20 @@ mrate_life_lm_plot <- ggplot(data = species_mrate_gen) +
 ### Pipeline effects on substitution rate
 
 #### Reference species
-The reference genome used had the greatest overall magnitude of effect among all factors tested in this study (Figure 1, Table 3). Reference genomes for this analysis were chosen to reflect three periods of evolutionary divergence: deep divergence, intermediate divergence, and recent divergence. Substitution rate per year was highest in most species when compared to the deep divergence reference genome. Alignment to the intermediate divergence reference genome resulted in the lowest substitution rate estimates across all species in the study, and alignment to the recent divergence reference genome resulted in substitution rate estimates that were between the deep and intermediate reference genomes in most cases. Yearly substitution rate estimates did not differ significantly across mysticetes and odontocetes when aligned to the deep reference genomes, but did vary significantly when aligned to the intermediate and recently diverged genomes, with higher annual substitution rates in odontocetes than in mysticetes (Figure 1).
+The reference genome used had the greatest overall magnitude of effect among all factors tested in this study; a species' divergence time from the reference accounted for most of this effect (Figure 1, Table 3). Reference genomes for this analysis were chosen to reflect three periods of evolutionary divergence: deep divergence, intermediate divergence, and recent divergence. Substitution rate per year was highest in most species when compared to the deep divergence reference genome. Comparison between the three strata indicates that annual substitution rate has been decreasing since divergence from the hippo, with a greater rate of slowing in mysticetes than odontocetes. Yearly substitution rate estimates did not differ significantly across mysticetes and odontocetes when aligned to the deep reference genomes, but did vary significantly when aligned to the intermediate and recently diverged genomes, with greater divergence when compared to the recent reference as compared to the intermediate reference (Figure 1).
 
 #### Chromosome
 
-Annual substitution rates varied significantly among chromosomes (Kruskal-Wallis p = `r round(kw_chrom$p.value, digits = 28)`). The range in substitution rates across chromosomes within each species (mean range = `r round(chrom_rate_range$mean, digits = 11)`) was larger than the range in whole genome substitution rates across all species included in the study (`r round(species_rate_range$ratediff, digits = 12)`. Chromosome-level substitution rates were significantly higher in at least half pairwise comparisons in chromosomes 15, 16, and 19. The substitution rate was significantly lower in chromosome X than all other chromosomes (Figure 3). Broadly, relative patterns in substitution rate were consistent across chromosomes, with odontocete rates higher than mysticete substitution rates in all chromosomes, while the Amazon river dolphin and long-finned pilot whale substitution rates remained lower than all species across all chromosomes. Across all species, variability in substitution rate correlated significantly with chromosome size (linear regression p < 0.0001), with lower substitution rates in larger chromosomes (Figure 3).
+Annual substitution rates varied significantly among chromosomes (Kruskal-Wallis p = `r round(kw_chrom$p.value, digits = 28)`). The range in substitution rates across chromosomes within each species (mean range = `r round(chrom_rate_range$mean, digits = 11)`) was similar to the range in whole genome substitution rates across all species included in the study (`r round(species_rate_range$ratediff, digits = 12)`. Chromosome-level substitution rates were significantly different in at least half of the pairwise comparisons in chromosomes 4, 5, 14-20. The substitution rate was significantly lower in chromosome X than other chromosomes (Figure 3). Broadly, relative patterns in substitution rate were consistent across chromosomes, with odontocete rates higher than mysticete substitution rates in all chromosomes. Across all species, variability in substitution rate correlated significantly with chromosome size (linear regression p < 0.0001), with lower substitution rates in larger chromosomes (Figure 3).
 
 #### Coding vs. non-coding regions
-Annual substitution rate estimates were significantly different in coding vs. noncoding regions (Kruskal-Wallis p=`r round(code_kw$p.value,digits = 8)`,  Figure 3). Rates were higher in coding regions than non-coding regions across all species included in the study, increasing by an average of `r round(mean(coding_difference$diff_rate), digits = 12)` substitution/site/year (min = `r round(min(coding_difference$diff_rate), digits = 12)`, max = `r round(max(coding_difference$diff_rate), digits = 12)`). Similar to the relative patterns observed among species' chromosome-level substitution rates, relative substitution rates were similar in coding and non-coding regions, with most odontocetes having higher substitution rates than most mysticetes and the Amazon river dolphin and long-finned pilot whale having the lowest substitution rates in both regions.
+Annual substitution rate estimates were not significantly different in coding vs. noncoding regions (Kruskal-Wallis p=`r round(code_kw$p.value,digits = 8)`,  Figure 3). Rates were marginally higher in non-coding regions compared to coding regions across all species included in the study, increasing by an average of `r round(mean(coding_difference$diff_rate), digits = 12)` substitution/site/year (min = `r round(min(coding_difference$diff_rate), digits = 12)`, max = `r round(max(coding_difference$diff_rate), digits = 12)`). Similar to the relative patterns observed among species' chromosome-level substitution rates, relative substitution rates were similar in coding and non-coding regions, with most odontocetes having higher substitution rates than mysticetes.
 
 <br>
 
 <br>
 
-```{r chromosome_position, fig.align = "center", fig.height = 5, fig.width = 10, fig.cap = "Figure 3. Top: Annual substitution rate across chromosomes aligned to the pygmy sperm whale reference genome. Red stars indicate chromosomes that were significantly different from at least 10 chromosomes. Bottom: Annual substitution rate in coding vs. non-coding regions of the genome. Points are colored by species in both subplots; warmer colors are mysticets and cooler colors are odontocetes."}
+```{r chromosome_position, fig.align = "center", fig.height = 5, fig.width = 10, fig.cap = "Figure 3. Top: Annual substitution rate across chromosomes aligned to the pygmy sperm whale reference genome. Red stars indicate chromosomes that were significantly different from at least 10 chromosomes. Bottom left: Annual substitution rate in coding vs. non-coding regions of the genome. Bottom right: Linear regression showing decreasing mutation rate with increasing chromosome size. Points are colored by species in both subplots; warmer colors are mysticetes and cooler colors are odontocetes."}
 
 chromrate_plot <- mrate_by_chrom %>% 
   left_join(species_mrate_year %>% dplyr::select(species, abbrev), by = c("species" = "abbrev")) %>% 
@@ -490,7 +462,7 @@ ggplot(aes(x=snp_type,y=rate)) +
 sizerate_plot <- chrom_size_rate %>% 
   left_join(species_mrate_year %>% dplyr::select(species, abbrev), by = c("species" = "abbrev")) %>% 
   rename("species_common" = "species.y") %>% 
-ggplot(aes(x = chrom_size, y = rate, color = species_common)) +
+ggplot(aes(x = length, y = rate, color = species_common)) +
   geom_point() +
   theme_light() +
   geom_smooth(method = "lm", color = "black") +
@@ -508,15 +480,15 @@ chromrate_plot / (coderate_plot + sizerate_plot) + plot_layout(guides = "collect
 
 #### Genotyping read depth
 
-Across all species, annual substitution rate estimates increase rapidly with increasing maximum read depth cutoff to an asymptotic maximum substitution rate estimate (Figure 4). Most species reached their asymptotic substitution rate at a maximum read depth cutoff between 50 and 150 reads. GAM modeling indicated that read depth was a significant predictor of substitution rate estimate (p < 0.0001), and a Kruskal-Wallis test confirmed that substitution rates varied significantly among cumulative read depth bins (e.g. read depth of 10-20, 10-30, 10-40 ... 10-500). This effect was driven primarily by significant pairwise differences between read depth bins with a cutoff < 100 and read depth bins with a cutoff > 100, where mutation rate estimates stabilized. Similar to previous tests, relative patterns among species remained the same with increasing read depth. 
+Across all species, annual substitution rate estimates decrease rapidly with increasing maximum read depth cutoff toward an asymptotic minimum substitution rate estimate (Figure 4). Most species' substitution rate estimates level out at a maximum read depth cutoff between 150 and 250 reads. GAM modeling indicated that read depth was a significant predictor of substitution rate estimate (p < 0.0001), and a Kruskal-Wallis test confirmed that substitution rates varied significantly (p << 0.001) among cumulative read depth bins (e.g. read depth of 10-20, 10-30, 10-40 ... 10-500). This effect was driven primarily by variability below a maximum read depth of 150, where mutation rate estimates stabilized.
 
 #### Divergence date estimates
 
-Varying divergence date estimates also had a significant effect on annual substitution rate estimates, although the magnitude of the effect is smaller than the effect of reference genome or coding vs. non-coding regions (ANOVA p=`r round(summary(div_anova)[[1]][["Pr(>F)"]][1],digits = 2)`, F = `r round(summary(div_anova)[[1]][["F value"]][1],digits = 2)`,  Figure 4). Divergence dates from Lloyd and Slater [-@lloyd_slater21] resulted in the highest within-group variability in substitution rate estimates among species, and relative substitution rates among species differed slightly among all three strata included in this test.
+Varying divergence date estimates did not have a significant effect on annual substitution rate estimates, (Kruskal-Wallis p=`r round(div_kw$p.value,digits = 2)`,  Figure 4). Divergence dates from Lloyd and Slater [-@lloyd_slater21] resulted in the highest within-group variability in substitution rate estimates among species, driven primary by differences between the two suborders, and relative substitution rates among species differed slightly among all three strata included in this test.
 
 #### Ancestral heterozygosity
 
-Varying ancestral heterozygosity also had a significant effect on annual substitution rate estimates (Kruskal-Wallis p=`r round(pi_kw$p.value,digits = 9)`,  Figure 4). This was driven by the group of substitution rates that were corrected using the maximum reported cetacean heterozygosity in Morin et al. (2025), which were significantly different from all other correction methods. We did not find any other significant differences across all other pairwise comparisons of correction methods. 
+Varying ancestral heterozygosity also had a significant effect on annual substitution rate estimates (Kruskal-Wallis p=`r round(pi_kw$p.value,digits = 3)`,  Figure 4). This was driven by the group of substitution rates that were corrected using the maximum reported cetacean heterozygosity in Morin et al. (2025), which were significantly different from all other correction methods. We did not find any other significant differences across all other pairwise comparisons of correction methods. 
 
 <br>
 
@@ -524,7 +496,7 @@ Varying ancestral heterozygosity also had a significant effect on annual substit
 
 ```{r read_depth, fig.align = "center", fig.height = 5, fig.width = 10, fig.cap = "Figure 4. Left: Annual substitution rate (substitutions/site/year) estimated with varying upper read depth cutoff for genotyping variants along the genome. Right top: Annual substitution rate (substitutions/site/year) estimated using divergence times from Lloyd and Slater 2021, McGowen et al. 2020, and Timetree.org. Right bottom: Annual substitution rate (substitutions/site/year) estimated using five approaches to accounting for ancestral heterozygosity: 1) no $\\pi_{anc}$, 2) $\\pi_{anc}$ equal to contemporary heterozygosity, 3) $\\pi_{anc}$ equal to maximum cetacean heterozygosity, 4) $\\pi_{anc}$ equal to mean cetacean heterozygosity, and 5) $\\pi_{anc}$ equal to minimum cetacean heterozygosity. Red stars indicate chromosomes that were significantly different in > 5 post hoc pairwise comparisons."}
 
-rd_mrate_plot <- ggplot(data = mrate_read_depth, aes(x=rd_start, y=rate))+
+rd_mrate_plot <- ggplot(data = mrate_read_depth_all, aes(x=read_depth, y=cum_rate))+
   geom_line(aes(color = species.y),size = 0.5) +
   theme_light() +
   guides(color = FALSE) +
@@ -573,7 +545,7 @@ rd_mrate_plot + ((div_mrate_plot / pi_mrate_plot) + plot_layout(axis_titles = "c
 
 #### Comparison among all pipeline effects
 
-We compared effect sizes ($\eta^2$) among strata for all pipeline tests (Table 3) to determine which parameters have the greatest effect on substitution rate estimates. Variability in reference species had the greatest effect on substitution rate estimates, and variability in phylogenetic distance to reference made up the majority of that effect. This was followed by variability among genomic locations (chromosomes) and coding vs. non-coding regions. Varying divergence time, maximum read depth, and the method for handling ancestral heterozygosity each had a comparatively modest effect on substitution rates, except when using the maximum value for heterozygosity reported by Morin et al. (2025).
+We compared effect sizes ($\eta^2$) among strata for all pipeline tests (Table 3) to determine which parameters have the greatest effect on substitution rate estimates. Variability in reference species had the greatest effect on substitution rate estimates, and variability in phylogenetic distance to reference made up the majority of that effect. This was followed by variability driven by maximum read depth. Compared with these three effects, all others were comparatively small, with the choice of coding vs. non-coding regions having the least effect on estimated mutation rate.
 
 <br>
 
@@ -581,7 +553,14 @@ We compared effect sizes ($\eta^2$) among strata for all pipeline tests (Table 3
 
 ```{r comparison, fig.align = "center", fig.width = 10, fig.cap = "Table 3. Effect sizes of each pipeline variable tested in the current study. The bottom row ($\\pi_{anc}$ (ex max $\\pi_{anc}$)) includes a recalculation of the effect of $\\pi_{anc}$ on mutation rates excluding the maximum heterozygosity value in from Morin et al. (2025), which was an outlier. "}
 
-effect_data <- data.frame("Pipeline effect" = c("reference distance", "reference species", "chromosome position", "coding/noncoding", "read depth", "divergence date", "$\\pi_{anc}$", "$\\pi_{anc}$ (ex max $\\pi_{anc}$)"), "eta" = unlist(c(round(effectsize::eta_squared(reference_anova, partial = FALSE)[2], digits = 2), round(effectsize::eta_squared(reference_anova_sp, partial = FALSE)[2], digits = 2), round(mrate_by_chrom %>% kruskal_effsize(rate~chrom) %>% pull(effsize), digits = 2), round(code_noncode_data %>% kruskal_effsize(rate~snp_type) %>% pull(effsize), digits = 2), round(mrate_read_depth %>% kruskal_effsize(rate~rd_start) %>% pull(effsize), digits = 2), round(effectsize::eta_squared(div_anova, partial = FALSE)[2], digits = 2), round(pi_test_data %>% kruskal_effsize(rate~Pimethod) %>% pull(effsize), digits = 2), round(pi_test_nomax %>% kruskal_effsize(rate~Pimethod) %>% pull(effsize), digits = 2))))
+effect_data <- data.frame("Pipeline effect" = c("reference distance", "reference species", "chromosome", "coding/noncoding", "read depth", "divergence date", "$\\pi_{anc}$"), "eta" = unlist(c(
+  round(mult_refs_year %>% kruskal_effsize(rate~ref_dist) %>% pull(effsize), digits = 2), 
+  round(mult_refs_year %>% kruskal_effsize(rate~reference) %>% pull(effsize), digits = 2), 
+  round(mrate_by_chrom %>% kruskal_effsize(rate~chrom) %>% pull(effsize), digits = 2), 
+  round(code_noncode_data %>% kruskal_effsize(rate~snp_type) %>% pull(effsize), digits = 3), 
+  round(mrate_read_depth_all %>% kruskal_effsize(rate~read_depth) %>% pull(effsize), digits = 2), 
+  round(div_test_data %>% kruskal_effsize(rate~div_est) %>% pull(effsize), digits = 2), 
+  round(pi_test_data %>% kruskal_effsize(rate~Pimethod) %>% pull(effsize), digits = 2))))
 
 names(effect_data) <- c("Pipeline effect","$\\eta^2$")
 

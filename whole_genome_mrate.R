@@ -27,9 +27,15 @@ reference_table_data <- read.csv("reference_info_table.csv")
 cet_het <- read.csv("cetacean_genome_heterozygosity.csv") %>% 
   dplyr::select(Species, Observed_pi)
 
-# altRef_snps <- read.delim("cetacean_snps_au23.txt", sep = " ", header = FALSE) %>% 
-#   rename("abbrev" = 1, "reference" = 2, "total" = 3, "hets" = 4, "hom" = 5, "aallele" = 6) %>% 
-#   filter(reference != "Pmac")
+#all callable bases per species
+genome_length <- read.delim("all_callable_bases_Kbre.txt") %>% 
+  group_by(sample) %>% 
+  slice_head() %>% 
+  select(sample, total_callable) %>% 
+  mutate(reference = "Kbre") %>% 
+  bind_rows(read.delim("all_callable_bases_HipAmp.txt") %>% mutate(reference = "HipAmp")) %>% 
+  bind_rows(read.delim("all_callable_bases_Oorc.txt") %>% mutate(reference = "Oorc")) %>% 
+  bind_rows(read.delim("all_callable_bases_Egla.txt") %>% mutate(reference = "Egla"))
 
 #### Load whole genome heterozygosity, homozygosity, and alternate alleles -----
 
@@ -51,7 +57,8 @@ data_files <- read.delim("WG_snpcount_Kbre.txt", sep = " ", header = FALSE) %>%
                                TRUE~"other")) %>% 
   left_join(genome_metadata, by = c("abbrev", "reference")) %>% 
   left_join(cet_het, by = c("species_latin" = "Species")) %>% 
-  filter(abbrev != reference)
+  filter(abbrev != reference) %>% 
+  left_join(genome_length, by = c("abbrev" = "sample", "reference" = "reference"))
 
 #### Summarize heterozygosity across cetaceans ---------------------------------
 
@@ -67,7 +74,7 @@ whole_mrate_data <- data.frame()
 
 for (i in 1:nrow(data_files)) {
   AALLELE=data_files$aallele[i]
-  TOTAL=data_files$total[i] - AALLELE
+  TOTAL=data_files$total_callable[i] - AALLELE
   HET=data_files$hets[i]
   HOMALT=data_files$hom[i]
   HOMREF=TOTAL-(HOMALT+HET)
@@ -150,14 +157,19 @@ pi_normality
 
 pi_kw <- kruskal.test(rate ~ Pimethod, data = pi_test_data)
 pi_kw
+#<0.05 means this is significant
 
-pi_test_nomax <- pi_test_data %>% 
+pi_data_nomax <- pi_test_data %>% 
   filter(Pimethod != "PIsummax")
+
+pi_test_nomax <- kruskal.test(rate ~ Pimethod, data = pi_data_nomax)
+pi_test_nomax
+#>0.05 means this is not significant
 
 # post hoc dunn test
 pi_dunn <- data.frame(dunn.test(pi_test_data$rate, pi_test_data$Pimethod,
                                    method = "bonferroni")) %>% 
-  filter(P.adjusted < 0.05) %>% 
+  filter(P < 0.05) %>% 
   separate(comparisons, into = c("pi1", "pi2"), sep = " - ")
 
 pi_dunn_diff1 <- pi_dunn %>% 
@@ -172,7 +184,7 @@ pi_dunn_diff <- pi_dunn %>%
                 ~ case_when(is.na(.) ~ 0, TRUE ~ .))) %>% 
   mutate(tot_sig = n_sig1 + n_sig2) %>% 
   filter(tot_sig > 2) %>% 
-  mutate(y = 2.1e-10)
+  mutate(y = 7.1e-10)
 
 ggplot(data = pi_test_data) +
   geom_violin(aes(x=Pimethod, y=rate, fill = Pimethod, color = Pimethod), alpha = 0.6) +
@@ -201,10 +213,11 @@ div_test_data <- whole_mrate_data %>%
 
 div_normality <- shapiro.test(div_test_data$rate)
 div_normality
-#p value >0.05 means it is normal
+#p value <0.05 means it is not normal
 
-div_anova <- aov(rate ~ div_est, data = div_test_data)
-summary(div_anova)
+div_kw <- kruskal.test(rate ~ div_est, data = div_test_data)
+div_kw
+# >0.05 means this is not significant
 
 ggplot(data = div_test_data, aes(x=div_est, y=rate, fill = div_est, color = div_est, alpha = 0.6)) +
   geom_violin() +
@@ -259,7 +272,8 @@ mult_refs_year <- whole_mrate_data %>%
   mutate(ref_dist = case_when(reference == "Kbre" ~ "Intermediate",
                               reference %in% c("Egla","Oorc") ~ "Recent",
                               reference == "HipAmp" ~ "Deep",
-                              TRUE ~ NA))
+                              TRUE ~ NA)) %>% 
+  ungroup()
 
 #mutation rate by species w multiple references 
 mult_refs <- whole_mrate_data %>% 
@@ -273,14 +287,14 @@ mult_refs <- whole_mrate_data %>%
                               reference == "HipAmp" ~ "Deep",
                               TRUE ~ NA))
 
-#test whether mutation rate is normally distributed
+#test whether annual mutation rate is normally distributed
 # all species, one reference, mutation/year
 hist(species_mrate_year$rate)
 ggqqplot(species_mrate_year$rate)
 
 species_rate_normality <- shapiro.test(species_mrate_year$rate)
 species_rate_normality
-#p value >0.05 means this is normal
+#p-value >0.05 means this normal
 
 # multi-ref species, mutation/gen
 hist(mult_refs_gen$rate)
@@ -291,33 +305,29 @@ ref_normality
 #p value <0.05 means this is not normal
 
 #is mutation rate significantly different among infraorder or family?
-infraorder_anova_gen <- aov(rate ~ infraorder, data = species_mrate_gen)
-summary(infraorder_anova_gen)
+infraorder_aov_gen <- aov(rate ~ infraorder, data = species_mrate_gen)
+summary(infraorder_aov_gen)
+#>0.05 means not significant
 
-infraorder_anova_gen_sub <- aov(rate ~ infraorder, data = species_mrate_gen %>% 
-                                   filter(abbrev != "Igeo"))
-summary(infraorder_anova_gen_sub)
-
-infraorder_anova_year <- aov(rate ~ infraorder, data = species_mrate_year)
-summary(infraorder_anova_year)
-
-infraorder_anova_year_sub <- aov(rate ~ infraorder, data = species_mrate_year %>% 
-                               filter(abbrev != "Igeo"))
-summary(infraorder_anova_year_sub)
+infraorder_aov_year <- aov(rate ~ infraorder, data = species_mrate_year)
+summary(infraorder_aov_year)
+#<0.05 means this is significant
 
 family_data <- species_mrate_year %>% 
   group_by(family) %>% 
   filter(n() > 1)
 
-family_anova <- aov(rate ~ family, data = family_data)
-summary(family_anova)
+family_aov <- aov(rate ~ family, data = family_data)
+summary(family_aov)
+#<0.05 means this is significant
 
 family_data_gen <- species_mrate_gen %>% 
   group_by(family) %>% 
   filter(n() > 1)
 
-family_anova_gen <- aov(rate ~ family, data = family_data_gen)
-summary(family_anova_gen)
+family_aov_gen <- aov(rate ~ family, data = family_data_gen)
+summary(family_aov_gen)
+#>0.05 means this is not significant
 
 #what is the range in mutation rate variability among species?
 
@@ -325,17 +335,21 @@ species_rate_range <- species_mrate_year %>%
   summarise(ratediff = max(rate) - min(rate))
 
 #is mutation rate significantly different among references?
-reference_anova <- aov(rate ~ ref_dist, data = mult_refs_year)
-summary(reference_anova)
+reference_kw <- kruskal.test(rate ~ ref_dist, data = mult_refs_year)
+reference_kw
+#<0.05 means this is significant
 
-reference_anova_sp <- aov(rate ~ reference, data = mult_refs_year)
-summary(reference_anova_sp)
+reference_kw_sp <- kruskal.test(rate ~ reference, data = mult_refs_year)
+reference_kw_sp
+#<0.05 means this is significant
 
-reference_anova_near <- aov(rate ~ reference, data = mult_refs_year %>% filter(ref_dist=="Recent"))
-summary(reference_anova_near)
+reference_kw_near <- kruskal.test(rate ~ reference, data = mult_refs_year %>% filter(ref_dist=="Recent"))
+reference_kw_near
+#<0.05 means this is significant
 
-reference_anova_far <- aov(rate ~ infraorder, data = mult_refs_year %>% filter(ref_dist=="Deep"))
-summary(reference_anova_far)
+reference_kw_far <- kruskal.test(rate ~ infraorder, data = mult_refs_year %>% filter(ref_dist=="Deep"))
+reference_kw_far
+#>0.05 means not significant
 
 ###PLOTS####--------------------------------------------------------------------
 #plot for whole mutation rate for only sperm whale refs-------------------------
@@ -448,11 +462,11 @@ mrate_mean <- mrate_supp %>%
 
 #save dataframes
 save(species_mrate_gen, species_mrate_year, whole_mrate_data, mult_refs_gen, 
-     sample_table_data, reference_table_data, species_rate_normality, ref_normality, reference_anova,
-     family_anova, reference_anova_near, reference_anova_sp, reference_anova_far, 
-     mult_refs, mult_refs_year, div_anova, div_test_data, pi_kw, pi_dunn_diff, pi_test_data, family_data, family_data_gen,
-     infraorder_anova_year, infraorder_anova_gen, infraorder_anova_gen_sub, infraorder_anova_year_sub,
-     family_anova_gen, het_summary, pi_normality, div_normality,species_rate_range, pi_test_nomax,
+     sample_table_data, reference_table_data, species_rate_normality, ref_normality, reference_kw,
+     family_aov, reference_kw_near, reference_kw_sp, reference_kw_far, 
+     mult_refs, mult_refs_year, div_kw, div_test_data, pi_kw, pi_dunn_diff, pi_test_data, family_data, family_data_gen,
+     infraorder_aov_year, infraorder_aov_gen, family_aov_gen, 
+     het_summary, pi_normality, div_normality,species_rate_range, pi_test_nomax,
      mrate_mean, mrate_supp,
      file = "whole_mutation_rate_df.Rdata")
 

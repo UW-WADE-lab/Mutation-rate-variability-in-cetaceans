@@ -44,17 +44,17 @@ demographic_correlation
 corrplot(demographic_correlation, method = "shade",type = "upper", 
          order = "hclust", addCoef.col = "black", diag = FALSE)
 round(demographic_correlation[2,3], digits = 2)
-
+#0.83
 # correlation between infraorder and lifespan?
 life_order_corr <- biserial.cor(species_mrate_gen$lifespan, species_mrate_gen$infraorder)
-# 0.5760454
+# 0.64
 
 # Is mrate NORMALLY DISTRIBUTED?------------------------------------------------
 
-# mrate histogram (only Pmac + McGowen)
+# mrate histogram (only Kbre + McGowen)
 hist(species_mrate_gen$rate)
 shapiro.test(species_mrate_gen$rate)
-# p-value = 0.88
+# p-value = 0.95
 
 # mrate histogram (all references + estimates)
 hist(whole_mrate_data$rate)
@@ -62,19 +62,45 @@ shapiro.test(whole_mrate_data$rate)
 # p-value = 2.2e-16
 
 ## Yes, mrate is normally distributed for the set of data being used in 
-## modeling (only Pmac reference + McGowen estimate/whole_mrate_graph data frame)
+## modeling (only Kbre reference + McGowen estimate/whole_mrate_graph data frame)
 
 ##LIFESPAN + RATE MODELS--------------------------------------------------------
 
 #Phylogenetic Generalized Least Squares (PGLS)
 
 #mutations/year by lifespan
-lifespan_pgls_year <- gls(rate ~ lifespan, 
+lifespan_pgls_year <- gls(rate ~ lifespan + length_m + gen_time, 
                           correlation = corBrownian(phy = cet_tree, form = ~species_latin),
                      data=species_mrate_year, method = "ML",
                      na.action=na.exclude)
 
 summary(lifespan_pgls_year)
+lifespan_year_tTable <- summary(lifespan_pgls_year)$tTable
+
+pGLS_ci_year<-gls.ci(species_mrate_year$rate,species_mrate_year$gen_time,vcv(cet_tree))
+
+
+ci_year <- data.frame(x = pGLS_ci_year[["CI.plot"]][["X"]], 
+                 ymin = pGLS_ci_year[["CI.plot"]][["Lower2.5"]],
+                 ymax = pGLS_ci_year[["CI.plot"]][["Upper2.5"]])
+
+mrate_gentime_year_plot <- ggplot(data = species_mrate_year) +
+  geom_point(aes(x = gen_time, y = rate, color = infraorder), size = 3) +
+  theme_light() +
+  geom_abline(slope = coef(lifespan_pgls_year)[3],
+              intercept = coef(lifespan_pgls_year)[1]) +
+  geom_ribbon(data = ci_year, aes(x= x, ymin = ymin, 
+                             ymax = ymax), alpha = 0.4, fill = "grey50")+
+  coord_cartesian(xlim = c(10,40), ylim = c(2.5e-10,9e-10)) +
+  labs(x="Generation time", y="Substitutions/site/year") +
+  theme_light() +
+  theme(text = element_text(size = 14)) +
+  theme(plot.margin = unit(c(10,30,0,0), 'pt'), 
+        axis.title.y = element_text(margin = margin(t=0,r=12,b=0,l=5)),
+        axis.title.x = element_text(margin = margin(t=12,r=0,b=5,l=0))) +
+  scale_color_manual(values=pnw_palette(n=6,name="Cascades")[c(3,6)],
+                     name = "suborder")
+
 
 pgls_year_models <- data.frame(model = c("lifespan", "length (m)", "generation time",
                                          "all parameters"),
@@ -104,6 +130,7 @@ summary(lifespan_pgls_gen)
 AIC(lifespan_pgls_gen)
 
 lifespan_tTable <- summary(lifespan_pgls_gen)$tTable
+
 species_mrate_gen_noKog <- species_mrate_gen %>% 
   filter(abbrev != "Kbre")
 
@@ -119,22 +146,22 @@ ci <- data.frame(x = pGLS_ci[["CI.plot"]][["X"]],
                  ymin = pGLS_ci[["CI.plot"]][["Lower2.5"]],
                  ymax = pGLS_ci[["CI.plot"]][["Upper2.5"]])
 
-ggplot(data = species_mrate_gen) +
-  geom_point(aes(x = lifespan, y = rate, color = infraorder)) +
+mrate_life_lm_plot <- ggplot(data = species_mrate_gen) +
+  geom_point(aes(x = lifespan, y = rate, color = infraorder), size = 3) +
   theme_light() +
   geom_abline(slope = coef(lifespan_pgls_gen)[2],
               intercept = coef(lifespan_pgls_gen)[1]) +
   geom_ribbon(data = ci, aes(x= x, ymin = ymin, 
-                                  ymax = ymax), alpha = 0.4, fill = "grey50")+
-  xlim(20,150)+
-  ylim(0,1.3e-8) +
-  labs(x="Lifespan", y="Mutations/site/generation") +
+                             ymax = ymax), alpha = 0.4, fill = "grey50")+
+  coord_cartesian(xlim = c(20,140), ylim = c(0,2.5e-8)) +
+  labs(x="Maximum lifespan", y="Subsitutions/site/gen") +
   theme_light() +
-  theme(text = element_text(size = 16)) +
-  theme(plot.margin = unit(c(10,30,0,0), 'pt'), axis.title.y = element_text(margin = margin(t=0,r=12,b=0,l=5)),
+  theme(text = element_text(size = 14)) +
+  theme(plot.margin = unit(c(10,30,0,0), 'pt'), 
+        axis.title.y = element_text(margin = margin(t=0,r=12,b=0,l=5)),
         axis.title.x = element_text(margin = margin(t=12,r=0,b=5,l=0))) +
   scale_color_manual(values=pnw_palette(n=6,name="Cascades")[c(3,6)],
-                     name = "Infraorder")
+                     name = "suborder")
 
 ## LINEAR model and plot -------------------------------------------------------
 #lifespan
@@ -154,5 +181,7 @@ lifegen_lm <- lm(formula = rate ~ lifespan + gen_time, data = species_mrate_year
 summary(lifegen_lm)
 
 ##save dataframes---------------------------------------------------------------
-save(life_order_corr, lifespan_pgls_gen, ci, lifespan_tTable, demographic_correlation,
+save(life_order_corr, lifespan_pgls_gen, lifespan_year_tTable, ci, 
+     lifespan_tTable, demographic_correlation, mrate_gentime_year_plot,
+     mrate_life_lm_plot, pgls_year_models,
      file = "mrate_models_df.Rdata")

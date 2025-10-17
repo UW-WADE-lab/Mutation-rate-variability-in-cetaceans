@@ -9,10 +9,18 @@ library(tidyverse)
 genome_metadata <- read.csv("genome_metadata.csv") %>% 
   filter(reference == "Kbre")
 
-#### Get Kbre chromosome names -------------------------------------------------
+#### Get chromosome names and lengths of coding and noncoding regions ----------
 
 kbre_chrom <- read.csv("SNPs_by_chromosome_Kbre.csv") %>% 
   dplyr::select(GenBank, chrom.num) %>% 
+  distinct()
+
+code_lengths <- read.delim("all_callable_bases_Kbre.txt") %>% 
+  select(sample, coding_callable) %>% 
+  distinct()
+
+noncode_lengths <- read.delim("all_callable_bases_Kbre.txt") %>% 
+  select(sample, noncoding_callable) %>% 
   distinct()
 
 #### Create BED file for coding regions ----------------------------------------
@@ -26,40 +34,40 @@ kbre_chrom <- read.csv("SNPs_by_chromosome_Kbre.csv") %>%
 #   rename("Chromosome" = RefSeq.seq.accession) %>% 
 #   relocate(Chromosome, .before = Begin)
 
-kbre_genes <- read.delim("Kbre_annotations.tsv", sep = "\t") %>% 
-  dplyr::select(Chromosome, Begin, End, Name, Gene.Type) %>% 
-  filter(Chromosome != "MT") %>% 
-  filter(Chromosome != "") %>% 
-  left_join(kbre_chrom, by = c("Chromosome" = "chrom.num")) %>% 
-  dplyr::select(-Chromosome) %>% 
-  rename("Chromosome" = GenBank) %>% 
-  relocate(Chromosome, .before = Begin) 
-
-kbre_code <- kbre_genes %>% 
-  filter(Gene.Type == "protein-coding")
-
-write_delim(kbre_code, file = "Kbre_protein_coding_regions.bed", delim = "\t", col_names = FALSE,
-            quote = "none")
-
-# calculate total length of coding regions
-code_length <- kbre_code %>% 
-  mutate(length = End - Begin) %>% 
-  summarize(tot.len = sum(length)) %>% 
-  pull(tot.len)
+# kbre_genes <- read.delim("Kbre_annotations.tsv", sep = "\t") %>% 
+#   dplyr::select(Chromosome, Begin, End, Name, Gene.Type) %>% 
+#   filter(Chromosome != "MT") %>% 
+#   filter(Chromosome != "") %>% 
+#   left_join(kbre_chrom, by = c("Chromosome" = "chrom.num")) %>% 
+#   dplyr::select(-Chromosome) %>% 
+#   rename("Chromosome" = GenBank) %>% 
+#   relocate(Chromosome, .before = Begin) 
+# 
+# kbre_code <- kbre_genes %>% 
+#   filter(Gene.Type == "protein-coding")
+# 
+# write_delim(kbre_code, file = "Kbre_protein_coding_regions.bed", delim = "\t", col_names = FALSE,
+#             quote = "none")
+# 
+# # calculate total length of coding regions
+# code_length <- kbre_code %>% 
+#   mutate(length = End - Begin) %>% 
+#   summarize(tot.len = sum(length)) %>% 
+#   pull(tot.len)
 
 #### Create BED file for non-coding regions ------------------------------------
 
-kbre_noncode <- kbre_genes %>% 
-  filter(Gene.Type != "protein-coding")
-
-write_delim(kbre_noncode, file = "Kbre_non_coding_regions.bed", delim = "\t", col_names = FALSE,
-            quote = "none")
-
-# calculate total length of non-coding regions
-noncode_length <- kbre_noncode %>% 
-  mutate(length = End - Begin) %>% 
-  summarize(tot.len = sum(length)) %>% 
-  pull(tot.len)
+# kbre_noncode <- kbre_genes %>% 
+#   filter(Gene.Type != "protein-coding")
+# 
+# write_delim(kbre_noncode, file = "Kbre_non_coding_regions.bed", delim = "\t", col_names = FALSE,
+#             quote = "none")
+# 
+# # calculate total length of non-coding regions
+# noncode_length <- kbre_noncode %>% 
+#   mutate(length = End - Begin) %>% 
+#   summarize(tot.len = sum(length)) %>% 
+#   pull(tot.len)
 
 ################################################################################
 #### From here, use the bed files to sort SNPs into coding and non-coding   ####
@@ -82,8 +90,10 @@ pcoding_data <- do.call(rbind, lapply(paste0("M:/Mutation_Rate/snp_counts/", cod
   filter(hets > 0) %>% 
   mutate(file = coding_data_files) %>% 
   separate(file, into = c("sp_code", NA), sep = "_") %>% 
-  mutate(tot.length = code_length) %>% 
-  mutate(snp_type = "coding")
+  mutate(snp_type = "coding") %>% 
+  filter(sp_code != "Kbre") %>% 
+  left_join(code_lengths, by = c("sp_code" = "sample")) %>% 
+  rename("tot.length" = coding_callable)
 
 noncoding_data_files <- list.files(path = "M:/Mutation_Rate/snp_counts",
                                    pattern = "noncoding_snps.txt")
@@ -95,8 +105,10 @@ noncoding_data <- do.call(rbind, lapply(paste0("M:/Mutation_Rate/snp_counts/", n
   filter(hets >0) %>% 
   mutate(file = noncoding_data_files) %>% 
   separate(file, into = c("sp_code", NA), sep = "_") %>% 
-  mutate(tot.length = noncode_length) %>% 
-  mutate(snp_type = "noncoding")
+  mutate(snp_type = "noncoding") %>% 
+  filter(sp_code != "Kbre") %>% 
+  left_join(noncode_lengths, by = c("sp_code" = "sample")) %>% 
+  rename("tot.length" = noncoding_callable)
 
 combined_data <- bind_rows(pcoding_data, noncoding_data) %>% 
   left_join(genome_metadata, by = c("sp_code" = "abbrev"))
@@ -140,8 +152,7 @@ code_noncode_data <- code_noncode_data %>%
   mutate(suborder = case_when(species %in% c("Bmus","Egla","Bacu","Erob","Bric", "Mnov")~"Mysticete",
                    species %in% c("Kbre","Igeo","Pele","Mden","Oorc","Psin","Ddel",
                                   "Hamp","Scoe","Ggri","Gmel","Lalb", "Pcra")~"Odontocete",
-                   TRUE~NA)) %>% 
-  filter(species != "Kbre")
+                   TRUE~NA)) 
 
 #### Test for differentiation in rates in coding and non-coding regions --------
 
@@ -157,6 +168,7 @@ coding_normality
 code_kw <- kruskal.test(rate ~ snp_type, data = code_noncode_data %>% 
                                              filter(method == "noPI"))
 code_kw
+#>0.05 means not significant
 
 order_code_noncode_aov <- code_noncode_data %>% 
   filter(method == "noPI") %>% 
@@ -171,7 +183,7 @@ odon_coding_aov <- order_code_noncode_aov$aov_results[[2]]
 coding_difference <- code_noncode_data %>% 
   filter(method == "noPI") %>% 
   pivot_wider(names_from = "snp_type", values_from = "rate") %>% 
-  mutate(diff_rate = coding-noncoding)
+  mutate(diff_rate = noncoding-coding)
   
 #### graph time! ---------------------------------------------------------------
 library(ggplot2)
@@ -210,7 +222,7 @@ ggplot(data=code_noncode_data, aes(x=suborder,y=rate,fill=snp_type)) +
         axis.title.x = element_text(margin = margin(t=8,r=0,b=5,l=0))) +
   theme(text = element_text(size = 20))
 
-save(coding_difference, code_noncode_aov, 
+save(coding_difference,  
      code_noncode_data, odon_coding_aov, 
      coding_normality, code_kw, 
      myst_coding_aov, file = "Mutation-rate-coding-noncoding.Rdata")

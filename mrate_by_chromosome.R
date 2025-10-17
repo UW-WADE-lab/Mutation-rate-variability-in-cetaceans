@@ -13,17 +13,17 @@ library(PNWColors)
 library(viridis)
 library(dunn.test)
 
-### Get Pmac chromosome length -------------------------------------------------
+### Get Kbre chromosome length -------------------------------------------------
 
-#create length column
-chromfile <- read.delim("Kbre_chrom_total.txt", header = TRUE)
-
-chrom.length <- chromfile %>%
-  filter(Chromosome != "AJ554055.1") %>% 
+# length of callable bases per sample/chromosome
+chrom.length <- read.delim("all_callable_bases_Kbre.txt", header = TRUE) %>% 
+  select(sample, chrom, chrom_callable) %>%
+  filter(chrom != "AJ554055.1") %>% 
+  group_by(sample) %>% 
   mutate(chrom.num = row_number()) %>% 
   mutate(chrom.num = case_when(chrom.num == max(chrom.num) ~ "X", TRUE ~ as.character(chrom.num))) %>% 
-  rename("length" = RefSeq) %>% 
-  dplyr::select(Chromosome, GenBank, chrom.num, length)
+  rename("length" = chrom_callable) %>% 
+  ungroup()
 
 ### Get genome metadata --------------------------------------------------------
 
@@ -33,7 +33,9 @@ genome_metadata <- read.csv("genome_metadata.csv")
 
 chrom_snp_data <- read.csv("SNPs_by_chromosome_Kbre.csv") %>% 
   filter(abbrev != "Kbre") %>% 
-  mutate(length = parse_number(length))
+  select(-length) %>% 
+  left_join(chrom.length, by = c("GenBank" = "chrom", "chrom.num" = "chrom.num",
+                                 "abbrev" = "sample"))
 
 # accessing processed files containing SNPs partitioned by chromosome
 # data_files <- list.files("M:/Mutation_Rate/snp_counts", pattern = "chrom_snpcount.txt")
@@ -114,19 +116,21 @@ mrate_by_chrom <- species_chrom_mutation_data %>%
 # test for normality
 chrom_normality <- shapiro.test(mrate_by_chrom$rate)
 chrom_normality
-#p-value = 2.82e-06
+#p-value = 4.714e-05
 # not normally distributed
 hist(mrate_by_chrom$rate)
 
 # KW test for differentiation
 kw_chrom <- kruskal.test(rate~chrom, data = mrate_by_chrom)
+kw_chrom
+#<0.05 means this is significant
 
-mrate_by_chrom %>% kruskal_effsize(rate~chrom) %>% pull(effsize)
+#mrate_by_chrom %>% kruskal_effsize(rate~chrom) %>% pull(effsize)
 
 # post hoc dunn test
 chrom_dunn <- data.frame(dunn.test(mrate_by_chrom$rate, mrate_by_chrom$chrom,
           method = "bonferroni")) %>% 
-  filter(P.adjusted < 0.05) %>% 
+  filter(P < 0.05) %>% 
   separate(comparisons, into = c("chrom1", "chrom2"), sep = " - ")
   
 
@@ -168,19 +172,15 @@ chrom_rate_range <- mrate_by_chrom %>%
 
 # Variability by chromosome size -----------------------------------------------
 
-chromfile <- chromfile %>% 
-  rownames_to_column("chrom_num")
-
 chrom_size_rate <- mrate_by_chrom %>% 
-  left_join(chromfile, by = c("chrom" = "chrom_num")) %>% 
-  rename("chrom_size" = RefSeq) %>% 
-  mutate(chrom_size = parse_number(chrom_size)) %>% 
+  left_join(chrom.length, by = c("chrom" = "chrom.num",
+                                 "species" = "sample")) %>% 
   filter(chrom != "X")
 
-sizerate_model <- lm(rate ~ chrom_size, data = chrom_size_rate)
+sizerate_model <- lm(rate ~ length, data = chrom_size_rate)
 summary(sizerate_model)
 
-ggplot(data = chrom_size_rate, aes(x = chrom_size, y = rate)) +
+ggplot(data = chrom_size_rate, aes(x = length, y = rate)) +
   geom_point() +
   geom_smooth(method = "lm")
 
