@@ -1,0 +1,55 @@
+"","Species","ref","mean_depth","% reads mapped"
+"1","minke whale","Egla",73.8741700685267,100
+"2","minke whale","Kbre",56.8957854182276,100
+"3","minke whale","hippo",33.0932865656203,100
+"4","common dolphin","Kbre",59.8807805406208,100
+"5","common dolphin","Oorc",85.6278113282878,100
+"6","common dolphin","hippo",31.3185664209131,100
+"7","Risso's dolphin","Kbre",71.1494617337635,100
+"8","Risso's dolphin","Oorc",101.383327478202,100
+"9","Risso's dolphin","hippo",39.8732843507107,100
+"10","long-finned pilot whale","Kbre",22.6362389978672,100
+"11","long-finned pilot whale","Oorc",46.3284749956929,100
+"12","long-finned pilot whale","hippo",17.2378935541491,100
+"13","northern bottlenose whale","Kbre",51.1647880509036,100
+"14","northern bottlenose whale","Oorc",60.0911118503474,100
+"15","northern bottlenose whale","hippo",27.3387099505859,100
+"16","Pacific white-sided dolphin","Kbre",70.596604950067,100
+"17","Pacific white-sided dolphin","Oorc",102.97949036327,100
+"18","Pacific white-sided dolphin","hippo",36.9798928623929,100
+"19","false killer whale","Kbre",32.3016243729678,86
+"20","false killer whale","Oorc",39.1498097710622,99
+"21","false killer whale","hippo",31.3507822979463,83
+"22","striped dolphin","Kbre",56.3557444821484,100
+"23","striped dolphin","Oorc",78.7009176566039,100
+"24","striped dolphin","hippo",29.8432622184796,100
+"25","blue whale","Egla",37.3167943143929,98
+"26","blue whale","Kbre",33.017930012615,85
+"27","blue whale","hippo",31.312748934809,78
+"28","Rice's whale","Egla",47.0451563201492,99
+"29","Rice's whale","Kbre",41.0140418702965,89
+"30","Rice's whale","hippo",39.4403200337306,88
+"31","North Atlantic right whale","Kbre",35.7493288766425,88
+"32","North Atlantic right whale","hippo",34.2937138100937,87
+"33","humpback whale","Egla",74.9099960003795,99
+"34","humpback whale","Kbre",62.6300197018872,87
+"35","humpback whale","hippo",62.0479118007578,83
+"36","gray whale","Egla",45.6220171293534,98
+"37","gray whale","Kbre",39.0251875425387,87
+"38","gray whale","hippo",37.640448837631,84
+"39","killer whale","Kbre",26.0787861949892,71
+"40","killer whale","hippo",22.5994780451021,60
+"41","Amazon River dolphin","Kbre",30.7482176682524,85
+"42","Amazon River dolphin","Oorc",31.2813803557921,96
+"43","Amazon River dolphin","hippo",27.6819433662014,90
+"44","pygmy sperm whale","Oorc",31.6210187633638,97
+"45","pygmy sperm whale","hippo",28.9389399639747,93
+"46","Blainville's beaked whale","Kbre",34.1606572313627,88
+"47","Blainville's beaked whale","Oorc",38.5443755921649,96
+"48","Blainville's beaked whale","hippo",33.1235760453861,82
+"49","melon-headed whale","Kbre",35.3851474490367,90
+"50","melon-headed whale","Oorc",42.4252313549271,99
+"51","melon-headed whale","hippo",34.1180978703354,89
+"52","vaquita","Kbre",36.6002584964109,93
+"53","vaquita","Oorc",41.708556940161,99
+"54","vaquita","hippo",37.5157163407202,93

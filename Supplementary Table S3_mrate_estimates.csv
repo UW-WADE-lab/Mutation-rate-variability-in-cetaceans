@@ -1,0 +1,145 @@
+"species","Pimethod","time_step","div_est","reference","rate"
+"minke whale","noPI","year","McG","Kbre",5.75385697813348e-10
+"blue whale","noPI","year","McG","Kbre",5.65497141155257e-10
+"Rice's whale","noPI","year","McG","Kbre",5.75709886384984e-10
+"short-beaked common dolphin","noPI","year","McG","Kbre",6.52158607464588e-10
+"North Atlantic right whale","noPI","year","McG","Kbre",5.51001581959985e-10
+"gray whale","noPI","year","McG","Kbre",5.7571703408939e-10
+"Risso's dolphin","noPI","year","McG","Kbre",6.53960668892483e-10
+"long-finned pilot whale","noPI","year","McG","Kbre",6.24788600609029e-10
+"northern bottlenose whale","noPI","year","McG","Kbre",6.29898077496045e-10
+"Amazon river dolphin","noPI","year","McG","Kbre",7.51380842964912e-10
+"Pacific white-sided dolphin","noPI","year","McG","Kbre",6.52944737182249e-10
+"Blainville's beaked whale","noPI","year","McG","Kbre",6.45120166710886e-10
+"humpback whale","noPI","year","McG","Kbre",5.76693596092671e-10
+"killer whale","noPI","year","McG","Kbre",6.27274525311677e-10
+"false killer whale","noPI","year","McG","Kbre",6.50011465074509e-10
+"melon-headed whale","noPI","year","McG","Kbre",6.57921551282258e-10
+"vaquita","noPI","year","McG","Kbre",6.78869525202081e-10
+"striped dolphin","noPI","year","McG","Kbre",6.53752590286438e-10
+"minke whale","noPI","gen","McG","Kbre",1.2716023921675e-08
+"blue whale","noPI","gen","McG","Kbre",1.74173119475819e-08
+"Rice's whale","noPI","gen","McG","Kbre",1.05930619094837e-08
+"short-beaked common dolphin","noPI","gen","McG","Kbre",9.6519473904759e-09
+"North Atlantic right whale","noPI","gen","McG","Kbre",1.96707564759715e-08
+"gray whale","noPI","gen","McG","Kbre",1.3183920080647e-08
+"Risso's dolphin","noPI","gen","McG","Kbre",1.28176291102927e-08
+"long-finned pilot whale","noPI","gen","McG","Kbre",1.49949264146167e-08
+"northern bottlenose whale","noPI","gen","McG","Kbre",1.12121857794296e-08
+"Amazon river dolphin","noPI","gen","McG","Kbre",7.6640845982421e-09
+"Pacific white-sided dolphin","noPI","gen","McG","Kbre",1.18182997429987e-08
+"Blainville's beaked whale","noPI","gen","McG","Kbre",1.50958119010347e-08
+"humpback whale","noPI","gen","McG","Kbre",1.23989123159924e-08
+"killer whale","noPI","gen","McG","Kbre",1.61209553005101e-08
+"false killer whale","noPI","gen","McG","Kbre",1.62502866268627e-08
+"melon-headed whale","noPI","gen","McG","Kbre",1.28952624051323e-08
+"vaquita","noPI","gen","McG","Kbre",7.73911258730372e-09
+"striped dolphin","noPI","gen","McG","Kbre",1.47094332814448e-08
+"minke whale","noPI","year","McG","Kbre",5.75385697813348e-10
+"blue whale","noPI","year","McG","Kbre",5.65497141155257e-10
+"Rice's whale","noPI","year","McG","Kbre",5.75709886384984e-10
+"short-beaked common dolphin","noPI","year","McG","Kbre",6.52158607464588e-10
+"North Atlantic right whale","noPI","year","McG","Kbre",5.51001581959985e-10
+"gray whale","noPI","year","McG","Kbre",5.7571703408939e-10
+"Risso's dolphin","noPI","year","McG","Kbre",6.53960668892483e-10
+"long-finned pilot whale","noPI","year","McG","Kbre",6.24788600609029e-10
+"northern bottlenose whale","noPI","year","McG","Kbre",6.29898077496045e-10
+"Amazon river dolphin","noPI","year","McG","Kbre",7.51380842964912e-10
+"Pacific white-sided dolphin","noPI","year","McG","Kbre",6.52944737182249e-10
+"Blainville's beaked whale","noPI","year","McG","Kbre",6.45120166710886e-10
+"humpback whale","noPI","year","McG","Kbre",5.76693596092671e-10
+"killer whale","noPI","year","McG","Kbre",6.27274525311677e-10
+"false killer whale","noPI","year","McG","Kbre",6.50011465074509e-10
+"melon-headed whale","noPI","year","McG","Kbre",6.57921551282258e-10
+"vaquita","noPI","year","McG","Kbre",6.78869525202081e-10
+"striped dolphin","noPI","year","McG","Kbre",6.53752590286438e-10
+"minke whale","noPI","year","McG","HipAmp",7.57046937096991e-10
+"blue whale","noPI","year","McG","HipAmp",7.36436133273349e-10
+"Rice's whale","noPI","year","McG","HipAmp",7.88421375201036e-10
+"short-beaked common dolphin","noPI","year","McG","HipAmp",7.72472743224904e-10
+"North Atlantic right whale","noPI","year","McG","HipAmp",7.77165719471518e-10
+"gray whale","noPI","year","McG","HipAmp",7.88245650685586e-10
+"Risso's dolphin","noPI","year","McG","HipAmp",7.92418320876134e-10
+"long-finned pilot whale","noPI","year","McG","HipAmp",7.07077142179305e-10
+"northern bottlenose whale","noPI","year","McG","HipAmp",7.58586377228593e-10
+"Amazon river dolphin","noPI","year","McG","HipAmp",9.09969022264439e-10
+"pygmy sperm whale","noPI","year","McG","HipAmp",8.59317838342824e-10
+"Pacific white-sided dolphin","noPI","year","McG","HipAmp",7.84088103868759e-10
+"Blainville's beaked whale","noPI","year","McG","HipAmp",8.05103637449627e-10
+"humpback whale","noPI","year","McG","HipAmp",7.92698929271221e-10
+"killer whale","noPI","year","McG","HipAmp",6.75561937367666e-10
+"false killer whale","noPI","year","McG","HipAmp",7.98852093528679e-10
+"melon-headed whale","noPI","year","McG","HipAmp",8.11303768318495e-10
+"vaquita","noPI","year","McG","HipAmp",8.2431376499372e-10
+"striped dolphin","noPI","year","McG","HipAmp",7.74476395687146e-10
+"minke whale","noPI","year","McG","Egla",4.17476361151784e-10
+"blue whale","noPI","year","McG","Egla",3.84834009837271e-10
+"Rice's whale","noPI","year","McG","Egla",4.05254253918075e-10
+"short-beaked common dolphin","noPI","year","McG","Oorc",5.38594422973599e-10
+"gray whale","noPI","year","McG","Egla",4.02635881674614e-10
+"Risso's dolphin","noPI","year","McG","Oorc",5.63811134840926e-10
+"long-finned pilot whale","noPI","year","McG","Oorc",5.63815801013988e-10
+"northern bottlenose whale","noPI","year","McG","Oorc",5.8825194550652e-10
+"Amazon river dolphin","noPI","year","McG","Oorc",7.331333985989e-10
+"pygmy sperm whale","noPI","year","McG","Oorc",6.61022240907999e-10
+"Pacific white-sided dolphin","noPI","year","McG","Oorc",5.74963370795304e-10
+"Blainville's beaked whale","noPI","year","McG","Oorc",5.97903255398483e-10
+"humpback whale","noPI","year","McG","Egla",4.08446240809795e-10
+"false killer whale","noPI","year","McG","Oorc",5.45177012604862e-10
+"melon-headed whale","noPI","year","McG","Oorc",5.30919161715398e-10
+"vaquita","noPI","year","McG","Oorc",6.10749334662708e-10
+"striped dolphin","noPI","year","McG","Oorc",5.37511369018779e-10
+"minke whale","noPI","gen","McG","Kbre",1.2716023921675e-08
+"blue whale","noPI","gen","McG","Kbre",1.74173119475819e-08
+"Rice's whale","noPI","gen","McG","Kbre",1.05930619094837e-08
+"short-beaked common dolphin","noPI","gen","McG","Kbre",9.6519473904759e-09
+"North Atlantic right whale","noPI","gen","McG","Kbre",1.96707564759715e-08
+"gray whale","noPI","gen","McG","Kbre",1.3183920080647e-08
+"Risso's dolphin","noPI","gen","McG","Kbre",1.28176291102927e-08
+"long-finned pilot whale","noPI","gen","McG","Kbre",1.49949264146167e-08
+"northern bottlenose whale","noPI","gen","McG","Kbre",1.12121857794296e-08
+"Amazon river dolphin","noPI","gen","McG","Kbre",7.6640845982421e-09
+"Pacific white-sided dolphin","noPI","gen","McG","Kbre",1.18182997429987e-08
+"Blainville's beaked whale","noPI","gen","McG","Kbre",1.50958119010347e-08
+"humpback whale","noPI","gen","McG","Kbre",1.23989123159924e-08
+"killer whale","noPI","gen","McG","Kbre",1.61209553005101e-08
+"false killer whale","noPI","gen","McG","Kbre",1.62502866268627e-08
+"melon-headed whale","noPI","gen","McG","Kbre",1.28952624051323e-08
+"vaquita","noPI","gen","McG","Kbre",7.73911258730372e-09
+"striped dolphin","noPI","gen","McG","Kbre",1.47094332814448e-08
+"minke whale","noPI","gen","McG","HipAmp",1.67307373098435e-08
+"blue whale","noPI","gen","McG","HipAmp",2.26822329048191e-08
+"Rice's whale","noPI","gen","McG","HipAmp",1.45069533036991e-08
+"short-beaked common dolphin","noPI","gen","McG","HipAmp",1.14325965997286e-08
+"North Atlantic right whale","noPI","gen","McG","HipAmp",2.77448161851332e-08
+"gray whale","noPI","gen","McG","HipAmp",1.80508254006999e-08
+"Risso's dolphin","noPI","gen","McG","HipAmp",1.55313990891722e-08
+"long-finned pilot whale","noPI","gen","McG","HipAmp",1.69698514123033e-08
+"northern bottlenose whale","noPI","gen","McG","HipAmp",1.3502837514669e-08
+"Amazon river dolphin","noPI","gen","McG","HipAmp",9.28168402709728e-09
+"pygmy sperm whale","noPI","gen","McG","HipAmp",1.03977458439482e-08
+"Pacific white-sided dolphin","noPI","gen","McG","HipAmp",1.41919946800245e-08
+"Blainville's beaked whale","noPI","gen","McG","HipAmp",1.88394251163213e-08
+"humpback whale","noPI","gen","McG","HipAmp",1.70430269793312e-08
+"killer whale","noPI","gen","McG","HipAmp",1.7361941790349e-08
+"false killer whale","noPI","gen","McG","HipAmp",1.9971302338217e-08
+"melon-headed whale","noPI","gen","McG","HipAmp",1.59015538590425e-08
+"vaquita","noPI","gen","McG","HipAmp",9.39717692092841e-09
+"striped dolphin","noPI","gen","McG","HipAmp",1.74257189029608e-08
+"minke whale","noPI","gen","McG","Egla",9.22622758145443e-09
+"blue whale","noPI","gen","McG","Egla",1.1852887502988e-08
+"Rice's whale","noPI","gen","McG","Egla",7.45667827209258e-09
+"short-beaked common dolphin","noPI","gen","McG","Oorc",7.97119746000926e-09
+"gray whale","noPI","gen","McG","Egla",9.22036169034866e-09
+"Risso's dolphin","noPI","gen","McG","Oorc",1.10506982428822e-08
+"long-finned pilot whale","noPI","gen","McG","Oorc",1.35315792243357e-08
+"northern bottlenose whale","noPI","gen","McG","Oorc",1.04708846300161e-08
+"Amazon river dolphin","noPI","gen","McG","Oorc",7.47796066570877e-09
+"pygmy sperm whale","noPI","gen","McG","Oorc",7.99836911498679e-09
+"Pacific white-sided dolphin","noPI","gen","McG","Oorc",1.0406837011395e-08
+"Blainville's beaked whale","noPI","gen","McG","Oorc",1.39909361763245e-08
+"humpback whale","noPI","gen","McG","Egla",8.78159417741059e-09
+"false killer whale","noPI","gen","McG","Oorc",1.36294253151216e-08
+"melon-headed whale","noPI","gen","McG","Oorc",1.04060155696218e-08
+"vaquita","noPI","gen","McG","Oorc",6.96254241515487e-09
+"striped dolphin","noPI","gen","McG","Oorc",1.20940058029225e-08

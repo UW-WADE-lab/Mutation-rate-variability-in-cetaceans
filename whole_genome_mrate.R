@@ -31,7 +31,7 @@ cet_het <- read.csv("cetacean_genome_heterozygosity.csv") %>%
 genome_length <- read.delim("all_callable_bases_Kbre.txt") %>% 
   group_by(sample) %>% 
   slice_head() %>% 
-  select(sample, total_callable) %>% 
+  dplyr::select(sample, total_callable) %>% 
   mutate(reference = "Kbre") %>% 
   bind_rows(read.delim("all_callable_bases_HipAmp.txt") %>% mutate(reference = "HipAmp")) %>% 
   bind_rows(read.delim("all_callable_bases_Oorc.txt") %>% mutate(reference = "Oorc")) %>% 
@@ -347,6 +347,9 @@ reference_kw_near <- kruskal.test(rate ~ reference, data = mult_refs_year %>% fi
 reference_kw_near
 #<0.05 means this is significant
 
+reference_kw_intermediate <- kruskal.test(rate ~ infraorder, data = species_mrate_year)
+reference_kw_intermediate
+
 reference_kw_far <- kruskal.test(rate ~ infraorder, data = mult_refs_year %>% filter(ref_dist=="Deep"))
 reference_kw_far
 #>0.05 means not significant
@@ -452,13 +455,16 @@ ggplot(data=mult_refs_gen, aes(x=reference, y=rate)) +
 
 #combine all mrates for McG, noPI
 
-mrate_supp <- bind_rows(species_mrate_year, species_mrate_gen, mult_refs_year, mult_refs_gen)
+mrate_supp <- bind_rows(species_mrate_year, species_mrate_gen, mult_refs_year, mult_refs_gen) %>% 
+  dplyr::select(species, Pimethod, time_step, div_est, reference, rate)
 
-write.csv(mrate_supp, file = "Supplementary Table S1.csv")
+write.csv(mrate_supp, file = "Supplementary Table S2_mrate_estimates.csv", row.names = FALSE)
 
 mrate_mean <- mrate_supp %>% 
   group_by(infraorder, reference, time_step) %>% 
   summarise(mean_rate = mean(rate))
+
+write.csv(mrate_mean, file = "mean_mrate.csv")
 
 #save dataframes
 save(species_mrate_gen, species_mrate_year, whole_mrate_data, mult_refs_gen, 

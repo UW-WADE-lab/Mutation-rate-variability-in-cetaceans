@@ -1,5 +1,5 @@
 ---
-title: "Mutation rate evolution in cetacean genomes: understanding drivers of variability and observation bias in estimates of genomic mutation rate"
+title: "Mutation rate evolution in cetaceans: understanding drivers of variability and observation bias in estimates of genomic mutation rate"
 author: "Amy M. Van Cise^1^, Sophia A. Garrote^1^, Phillip A. Morin^2\\*^"
 
 
@@ -7,11 +7,11 @@ output:
     html_document:
       fig_caption: yes
       
-bibliography: "`r rbbt::bbt_write_bib('bibliography.json', overwrite = TRUE)`"
+bibliography: "cetaceanMutationRate.bib"
 csl: nature.csl
 knit: (function(inputFile, encoding) {
-  rmarkdown::render(inputFile, encoding = encoding, output_dir = "docs",
-  output_file = "index.html") })
+ rmarkdown::render(inputFile, encoding = encoding, output_dir = "docs",
+ output_file = "index.html") })
 ---
 
 1. School of Aquatic and Fishery Sciences, University of Washington, Seattle, WA
@@ -28,6 +28,7 @@ Running page head: Genomic mutation rate in cetaceans
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
 
+
 library(tidyverse)
 library(ggsci)
 library(PNWColors)
@@ -39,6 +40,7 @@ library(viridis)
 library(rstatix)
 library(png)
 library(rphylopic)
+library(phytools)
 ```
 
 ```{r data, cache = FALSE, warning = FALSE, message = FALSE, results = 'hide'}
@@ -48,6 +50,7 @@ load("whole_mutation_rate_df.Rdata")
 load("mrate_models_df.Rdata")
 load("mrate_by_chromosome.Rdata")
 load("mrate_per_read_depth.Rdata")
+load("genome_qaqc.Rdata")
 
 #format species levels 
 species_mrate_year <- species_mrate_year %>% 
@@ -68,19 +71,19 @@ species_pal <- setNames(c(viridis(13, end = 0.7, direction = 1),plasma(6, begin 
 
 ## Abstract {-}
 
-Genomic mutation is the fundamental process driving evolutionary processes that result in contemporary species, subspecies, and locally adapted populations. Thus, genomic studies of divergence, speciation, and evolutionary demographics rely on accurate estimates of mutation rate. Historically, mutation rates have been estimated using a small portion of the genome and/or averaged among multiple species within a family or order, but growing evidence indicates potentially high variability in mutation rate both across the genome and among species. Here, we examine variability in mutation rate within cetaceans by mapping reference-quality genomes using a range of pipeline parameters in order to determine which factors have the greatest effect on variability in substitution rate or its estimation. Our results indicate that mutation rate has varied over evolutionary time and across the genome in cetaceans. Notably, we show that generational mutation rate increases with maximum lifespan despite decreases in annual mutation rate with maximum lifespan. Mutation rate also decreases with chromosome size and is higher in coding regions than non-coding regions. Similarly, we found significant effects of pipeline parameter choice on mutation rate, which is most affected by the choice of reference genome used in the alignment pipeline. These results indicate the importance of thoughtful selection of mutation rate used in future cetacean genomic studies, in order to ensure accurate downstream analyses of evolutionary processes.
+Genomic mutation is the fundamental process driving evolutionary processes that result in contemporary species, subspecies, and locally adapted populations. Thus, genomic studies of divergence, speciation, and evolutionary demographics rely on accurate estimates of mutation rate. Historically, mutation rates have been estimated using a small portion of the genome and/or averaged among multiple species within a family or order, but growing evidence indicates potentially high variability in mutation rate both across the genome and among species. Here, we examine variability in mutation rate within cetaceans based on whole genome sequence data mapped to reference-quality genomes, and from a range of pipeline parameters in order to determine which factors have the greatest effect on variability in substitution rate or its estimation. Our results indicate that mutation rate has varied over evolutionary time and across the genome in cetaceans. Notably, we show that generational mutation rate increases with maximum lifespan and annual mutation rate increases with maximum lifespan and decreases with generation time. Mutation rate also decreases with chromosome size. Similarly, we found significant effects of pipeline parameter choice on mutation rate, which is most affected by the choice of reference genome used in the alignment pipeline and choice of genomic region (i.e. chromosome). These results indicate the importance of thoughtful selection of mutation rate used in cetacean genomic studies, in order to ensure accurate downstream analyses of evolutionary processes.
 
 ## Introduction {-}
 
 As the fundamental process underlying evolution, mutation drives processes such as evolutionary adaptation and divergence among species. The rate at which mutations accrue will ultimately determine the rate at which these processes occur; conversely, reconstruction of evolutionary processes as well as genomic estimates of historical population demography have the potential to be biased by inaccurate estimates of mutation rate [e.g. @zeng_etal19]. As reliance on genomics increases for the conservation and management of threatened populations [@hohenlohe_etal21], it is increasingly important that we comprehensively understand how mutation rate varies within taxa and with observation bias.
 
-Broad scale trends in mutation rate variability across taxa have been correlated with phylogenetic inertia as well as various demographic factors [e.g. @Nabholz2009a; @bergeron_etal23; @pereira_baker06; @smith_donoghue08; @latta_etal13]. Three hypotheses have been proposed as potential drivers of mutation rate variability among species. (1) The longevity hypothesis posits that mutation rate decreases with increased lifespan, allowing individuals to live for longer periods of time without adverse effects of the accumulation of harmful mutations over their lifetimes [@Nabholz2008]. (2) The generation time hypothesis posits that mutation rate decreases with respect to generation time likely due to mutation accumulation in gamete DNA [@lewin_eyre-walker25; @thomas_etal10]. (3) The metabolic rate hypothesis posits that mutation rate increases with increasing metabolic rate (often proxied by body length) due to the oxidative effects of metabolism on the cell [@martin_palumbi93].
+Broad scale trends in mutation rate variability across taxa have been correlated with phylogenetic inertia as well as various demographic factors [e.g. @Nabholz2009a; @bergeron_etal23; @pereira_baker06; @smith_donoghue08; @latta_etal13]. Three hypotheses have been proposed as potential drivers of mutation rate variability among species. (1) The longevity hypothesis posits that mutation rate decreases with increased lifespan, allowing individuals to live for longer periods of time without adverse effects of the accumulation of harmful mutations over their lifetimes [@nabholz_etal08]. (2) The generation time hypothesis posits that mutation rate decreases with respect to generation time likely due to mutation accumulation in gamete DNA [@lewin_eyre-walker25; @thomas_etal10]. (3) The metabolic rate hypothesis posits that mutation rate increases with increasing metabolic rate (often proxied by body length) due to the oxidative effects of metabolism on the cell [@martin_palumbi93].
 
 Mutation rate has been shown to vary over evolutionary timescales [@bergeron_etal23]. At a finer scale, mutation rate varies across the genome (e.g. among chromosomes and coding vs. non-coding regions), and site-specific variability is only partially context-dependent [@ellegren_etal03; @hodgkinson_eyre-walker11]. In addition to these factors, there are multiple decision points along the bioinformatic pipeline from sequence data to aligned genome that may affect the accurate tally of genomic mutations and downstream estimation of mutation rate. However, there is limited research on how the selection of evolutionary timescale, genomic region, or alignment pipeline parameters affect estimates of mutation rate.
 
 Mutation rate estimates form the basis of many conservation genomic and evolutionary genomic studies; for example, as a parameter included in estimates of divergence among species, historical population size, or patterns of selective divergence as they relate to neutral variation. Biases in this estimate may be reflected in many downstream analyses that shape our understanding of evolutionary biology; they may also affect conservation priorities and management actions. In one example, a recent analysis of baleen whale mutation rates based on wild pedigrees resulted in higher estimates for these species than when estimated using phylogenetic divergence; using the new mitochondrial mutation rate reduces estimates of pre-exploitation North Atlantic humpback whale abundance by 86% [@suarez-menendez_etal23] and considerably shifts our understanding of the recovery of that population. Possibly owing in part to the diversity of factors affecting mutation rate, some studies suggest a lack of direct relationship between mtDNA genetic diversity and population size [@nabholz_etal08, @Nabholz2009a]. 
 
-The increasing accessibility of genomic sequencing technologies and high-quality reference genomes for marine mammals [@morin_etal25; @morin_etal20] has precipitated a rise in the use of genomic techniques to address previously unanswered questions about the ecology and conservation of these species [e.g. @Arnason2018a; @Cammen2015; @kardos_etal23; @skovrind_etal24]. Because these species are rare, remote, elusive, and protected, it is often difficult to obtain the sample size needed to accurately detect and describe ecological processes and patterns. In cases such as this, whole genome analyses increase sensitivity and power to describe genetic patterns using a smaller sample set, thus making it a potentially powerful tool for studies of evolutionary ecology in marine mammals. These genomic studies in marine mammals, e.g. descriptions of evolutionary phylogenies or historical demographics of species, currently rely on estimates of mutation rate that are averaged across a family or even suborder of species and often based on only a small portion of the genome [e.g. @Jackson2009; @Dornburg2012]. 
+The increasing accessibility of genomic sequencing technologies and high-quality reference genomes for marine mammals [@morin_etal20; @morin_etal25c] has precipitated a rise in the use of genomic techniques to address previously unanswered questions about the ecology and conservation of these species [e.g. @Arnason2018a; @Cammen2015; @kardos_etal23; @skovrind_etal24]. Because these species are rare, remote, elusive, and protected, it is often difficult to obtain the sample size needed to accurately detect and describe ecological processes and patterns. In cases such as this, whole genome analyses increase sensitivity and power to describe genetic patterns using a smaller sample set, thus making it a potentially powerful tool for studies of evolutionary ecology in marine mammals. These genomic studies in marine mammals, e.g. descriptions of evolutionary phylogenies or historical demographics of species, currently rely on estimates of mutation rate that are averaged across a family or even suborder of species and often based on only a small portion of the genome [e.g. @Jackson2009; @Dornburg2012]. 
 
 Here, we explore variability in phylogeny-based estimation of genomic mutation rate within cetaceans, and describe the major drivers affecting that variability with the aim of providing insight and context for the estimation of an accurate and appropriate mutation rate across cetacean genomics studies. Note that some harmful mutations will be filtered out of a population over time and therefore not accounted for in phylogeny-based estimates of mutation rate. We therefore estimate the substitution rate; i.e. the rate at which new mutations accumulate over time, which is considered equal to mutation rate in cases of neutral evolution and may be lower than mutation rate in cases of positive or stabilizing selection. In the context of phylogeny-based rates, we use mutation rate and substitution rate interchangeably. 
 
@@ -90,20 +93,23 @@ To understand how evolutionary processes and observation bias affect contemporar
 
 ### Sample and reference genome preparation {-}
 
-We use publicly available whole genome sequence (WGS) data from 19 cetacean species representing the breadth of cetacean phylogenetic diversity. Shotgun WGS or Arima Hi-C (Arima Genomics, Inc) chromatin-linked data were obtained from NCBI Genbank using SRAToolkit (v. 3.0.7, https://github.com/ncbi/sra-tools), or from the European Nucleotide Archive (Table 1). Sequence files were quality filtered using BBduk in BBtools (https://jgi.doe.gov/data-and-tools/software-tools/bbtools/) prior to read mapping.
+We use publicly available whole genome sequence (WGS) data from 19 cetacean species representing the breadth of cetacean phylogenetic diversity. Shotgun WGS or Arima Hi-C (Arima Genomics, Inc) chromatin-linked data were obtained from NCBI Genbank using SRAToolkit (v. 3.0.7, https://github.com/ncbi/sra-tools), or from the European Nucleotide Archive (Table 1).
 
-In order to test for the effect of reference genome on the resulting substitution rate, we selected four reference genomes to represent three divergence times: a deeply diverged taxon, a recently diverged taxon, and an intermediate taxon (Table 2). The deeply diverged taxon is represented by the hippopotamus (*Hippopotamus amphibius*, divergence from all cetacea = approx. 53 MYA), and the intermediate taxon is represented by the pygmy sperm whale (*Kogia breviceps*, divergence from other cetacea approx. 34-37 MYA). We selected two species to represent the recently diverged taxon: the killer whale (*Orcinus orca*, divergence from other odontocetes approx. 11-20 MYA) is used for all odontocetes, and the North Atlantic right whale (*Eubalaena glacialis*, divergence from other mysticetes approx. 23-27 MYA) is used for all mysticetes. Exact divergence dates for each species-reference combination are listed in Supplemental Table S1.
+In order to test for the effect of reference genome on the resulting substitution rate, we selected four reference genomes to represent three divergence times: a deeply diverged taxon, a recently diverged taxon, and an intermediate taxon (Table 2). The deeply diverged taxon is represented by the hippopotamus (*Hippopotamus amphibius*, divergence from cetaceans in the current study approx. 53 MYA [@mcgowen_etal20]), and the intermediate taxon is represented by the pygmy sperm whale (*Kogia breviceps*, divergence from odontocetes and mysticetes in the current study ranging between 34 and 37 MYA [@mcgowen_etal20]). We selected two species to represent the recently diverged taxon: the killer whale (*Orcinus orca*, divergence from other odontocetes in this study ranging between 11 and 35 MYA [@mcgowen_etal20]) is used for all odontocetes, and the North Atlantic right whale (*Eubalaena glacialis*, divergence from other mysticetes in this study ranging between 23 and 27 MYA [@mcgowen_etal20]) is used for all mysticetes. Exact divergence dates for each species-reference combination are listed in Supplemental Table S1.
 
 We downloaded all reference genomes as fastq files from NCBI Genbank, and created index files using bwa-mem2 [@Li2013a] and samtools [@Li2009a]. We masked repeats with RepeatMasker (version 4.1.4) and bedtools [@Quinlan2010]. All steps described here, making up the pre-alignment pipeline, are outlined at: https://github.com/UW-WADE-lab/Whole-Genome-Alignment
 
 ```{r sample_info_table}
 
 sample_table_format <- sample_table_data %>% 
-  rename("Species" = species, "Abbreviation" = abbreviation, "Accession" = "accession..", "Recent reference" = close.reference, "Average Generation Time" = gen_time, "Maximum Length (m)" = length_m,
-         "Maximum Lifespan" = lifespan)
+  rename("Species" = species, "Abbreviation" = abbreviation, "Accession" = "accession..", "Average Generation Time" = gen_time, "Maximum Length (m)" = length_m,
+         "Maximum Lifespan" = lifespan, "Data type" = HiC.SRA)
 
 pander(sample_table_format, split.table = Inf, caption = "Table 1. Species abbreviation codes, source database, and accession number for each data file included in the present study, as well as estimates of generation time, asymptotic body length, and maximum lifespan for each species (references in Supplemental Table S1), and which reference species was used for recent divergence, where applicable. NCBI: National Center for Biotechnology Information. ENA: European Nucleotide Archive. Sequence type: WGS, whole genome shotgun sequence; HiC, chromatin-linked sequence.")
 
+```
+
+```{r reference_info_table}
 pander(reference_table_data, split.table = Inf, caption = "Table 2. Species abbreviation codes, genome source database, and accession number for each species used as a reference genome for alignment in this study.")
 
 ```
@@ -114,13 +120,15 @@ pander(reference_table_data, split.table = Inf, caption = "Table 2. Species abbr
 
 ### Sample alignment {-}
 
-Genomic datasets from 19 cetacean species were first aligned to the pygmy sperm whale, which we chose to represent an "intermediate" divergence time from both mysticetes and odontocetes. We then repeated sequence alignment for each species using the hippopotamus as a deeply diverged reference, and either the killer whale (odontocetes) or the North Atlantic right whale (mysticetes) as a recently diverged reference (Table 1). This resulted in a total of three sequence alignments for each of the 19 species included in the study. The pygmy sperm whale, North Atlantic right whale, and killer whale were each excluded from self-alignment, so that each of these three species have two alignments rather than three.
+Genomic datasets from 19 cetacean species were first aligned to the pygmy sperm whale, which we chose to represent an "intermediate" divergence from both mysticetes and other odontocetes. We then repeated sequence alignment for each species using the hippopotamus as a deeply diverged reference, and either the killer whale (odontocetes) or the North Atlantic right whale (mysticetes) as a more recently diverged reference (Table 1). This resulted in a total of three sequence alignments for each of the 19 species included in the study. The pygmy sperm whale, North Atlantic right whale, and killer whale were each excluded from self-alignment, so that each of these three species have two alignments rather than three.
 
 The alignment pipeline, regardless of sequencing approach, comprised six steps: 1) align sample sequence data to reference, 2) sort aligned genome, 3) remove duplicate sequences, 4) mask repeat regions, 5) index genome, 6) call genotypes and filter variants by read depth. All alignment scripts can be found at https://github.com/UW-WADE-lab/Whole-Genome-Alignment.
 
-All sequence data were aligned using the Burrows-Wheeler Aligner implemented by bwa-mem2 [@Li2013a] in Step 1. Forward and reverse Illumina short-read WGS sequence data were aligned simultaneously. Arima Hi-C genomes, which comprise longer reads that contain chimeric reads from chromatin cross-linking prior to DNA extraction [@lieberman-aiden_etal09], require an additional filtering step post-alignment. Therefore, we aligned Arima Hi-C forward and reverse reads separately, then filtered forward and reverse read files using custom perl scripts generated by Arima to identify and remove chimeras, before combining forward and reverse read alignments (https://github.com/ArimaGenomics/mapping_pipeline).
+All sequence data were aligned using the Burrows-Wheeler Aligner implemented by bwa-mem2 [@Li2013a] in Step 1. Forward and reverse Illumina short-read WGS sequence data were aligned simultaneously. Arima Hi-C sequence data, which may contain chimeric reads due to chromatin cross-linking prior to DNA extraction [@lieberman-aiden_etal09], require an additional filtering step post-alignment. Therefore, we aligned Arima Hi-C forward and reverse reads separately, then filtered forward and reverse read files using custom perl scripts generated by Arima to identify and remove chimeras, before combining forward and reverse read alignments (https://github.com/ArimaGenomics/mapping_pipeline).
 
 Steps 2-6 were identical for both types of sample genome. We sorted genome alignments using samtools [@Li2009a] and removed duplicates using Picard (http://broadinstitute.github.io/picard). We removed previously identified repeat regions with bedtools [@Quinlan2010]. We indexed the sample genome using samtools, called genotypes using bcftools [@narasimhan_etal16], and filtered variants to remove those with a read depth less than 10 or greater than 500, also using bcftools. Note that this read depth filter is less conservative than is normally used in an alignment pipeline [@alves_posada18; @desai_etal13]; this allowed us to directly examine the effect of read depth on mutation rate later in the study. 
+
+Following alignment, we calculated average read depth and % reads mapping to reference for each sample and reference combination using angsd [@Korneliussen2014].
 
 ### Data analysis: calculating substitution rate {-}
 
@@ -148,13 +156,13 @@ The above equations produce a per-year substitution rate estimate. Substitution 
 
 ### Data analysis
 
-Computation of substitution rate, and all downstream data analyses, were completed in R [@RCoreTeam2016] using Rstudio. We subset our substitution rate estimates according to each test described below. Unless otherwise noted below, for consistency among analyses we ensured that all datasets included genomes from all 19 species considered in the study, using estimates only from reads aligned to the pygmy sperm whale reference genome, divergence date estimates from McGowen et al. [-@mcgowen_etal20] (6-partition AR model), and without correcting for ancestral heterozygosity. 
+Computation of substitution rate, and all downstream data analyses, were completed in R [@RCoreTeam2016] using Rstudio. We subset our substitution rate estimates according to each test described below. Unless otherwise noted below, for consistency among analyses we ensured that all datasets included genomes from all 19 species considered in the study, using estimates only from reads aligned to the pygmy sperm whale reference genome, divergence date estimates from McGowen et al. [-@mcgowen_etal20] (6-partition AR model), with a maximum read depth of 500, and without correcting for ancestral heterozygosity. 
 
 ### Data analysis: phylogenetic or demographic effects on substitution rate {-}
 
-To examine the effect of phylogenetic inertia on substitution rate, we test for significant differentiation among taxonomic families in whole-genome substitution rate per year (substitution/site/year) as well as whole-genome substitution rate per generation substitution/site/generation) using an ANOVA. We compared observed patterns using both annual and generational estimates of substitution rate because they are both commonly reported in marine mammal genomic literature [e.g. @Jackson2009; @suarez-menendez_etal23].
+To examine the effect of phylogenetic inertia on substitution rate, we test for significant differentiation among taxonomic families in whole-genome substitution rate per year (substitution/site/year) as well as whole-genome substitution rate per generation substitution/site/generation) using an ANOVA [@hollander_etal15p; @cochran_snedecor67]. We compared observed patterns using both annual and generational estimates of substitution rate because they are both commonly reported in marine mammal genomic literature [e.g. @suarez-menendez_etal23; @Jackson2009].
 
-We also consider potential effects of lifespan and body size on annual whole-genome substitution rate using data on species-specific maximum lifespan and maximum body length. Most of these data were acquired from Groot et al. [-@groot_etal23], and missing data were filled in from published literature (Table 1, Supplemental Table S1). We first tested for correlation between maximum lifespan and maximum body length, and found them to be correlated in our dataset (Spearman's $\rho$ = `r round(demographic_correlation[2,3], digits = 2)`). Next, we fit a generalized linear regression using both maximum lifespan and maximum body length as predictor variables. Because phylogenetic inertia may be a significant factor affecting variability in mutation rate among species, we used a phylogenetic generalized least squares (PGLS) modeling approach implemented using the phytools package in R [@revell24], and chose the best model and significant parameters based on reported AIC and p values, respectively.
+We also consider potential effects of lifespan and body size on annual whole-genome substitution rate using data on species-specific maximum lifespan and maximum body length. Most of these data were acquired from Groot et al. [-@groot_etal23], and missing data were filled in from published literature (Table 1, Supplemental Table S1). We first tested for correlation between maximum lifespan and maximum body length using Spearman's rank correlation coefficient [@Spearman08], and found them to be correlated in our dataset ($\rho$ = `r round(demographic_correlation[2,3], digits = 2)`). Next, we fit a generalized linear regression using both maximum lifespan and maximum body length as predictor variables. Because phylogenetic inertia may be a significant factor affecting variability in mutation rate among species, we used a phylogenetic generalized least squares (PGLS) modeling approach implemented using the phytools package in R [@revell24], and chose the best model and significant parameters based on reported AIC and p values, respectively.
 
 ### Data analysis: pipeline effects on substitution rate {-}
 
@@ -170,21 +178,21 @@ We also consider the effect of variability in two estimated parameters that are 
 1. Choice of divergence date estimates
 2. Choice of whether and how to correct for ancestral heterozygosity
 
-**Choice of reference species:** Using all alignments from deep, intermediate, and recently diverged reference species, we estimated a whole genome substitution rate ($\mu$) following the approach outlined above. We used a Shapiro-Wilk normality test [@royston82; @royston82a] to determine that this dataset is normally distributed (p = `r round(ref_normality$p.value, digits = 2)`). We then grouped whole genome substitution rates in two stratification schemes: four strata (by reference species) and three strata (by divergence time: deep divergence, intermediate divergence, and recent divergence), and used an ANOVA [@hollander_etal15p] analysis to determine whether substitution rate varies significantly among groups in either stratification scheme.
+**Choice of reference species:** Using all alignments from deep, intermediate, and recently diverged reference species, we estimated a whole genome substitution rate ($\mu$) following the approach outlined above. We used a Shapiro-Wilk normality test [@royston82; @royston82a] to determine that this dataset is normally distributed (p = `r round(ref_normality$p.value, digits = 2)`). We then grouped whole genome substitution rates in two stratification schemes: four strata (by reference species) and three strata (by divergence time: deep divergence, intermediate divergence, and recent divergence), and used an ANOVA to determine whether substitution rate varies significantly among groups in either stratification scheme.
 
-**Chromosome:** We indexed the genomic position of each chromosome using a bed file generated from the annotated pygmy sperm whale reference genome, extracted SNP data on a per-chromosome basis, and estimated a substitution rate ($\mu$) for each chromosome of each genome included in the study as described above. We used a Shapiro-Wilk normality test to determine that this substitution rate dataset is not normally distributed (p = `r round(chrom_normality$p.value, digits = 7)`). We therefore used a non-parametric Kruskal-Wallis analysis [@kruskal_wallis52] to determine whether substitution rate varies significantly among chromosomes across 18 species included in the study (excluding pygmy sperm whale), and a post hoc Dunn test to identify chromosomes driving any signal of differentiation. Finally, we tested for a relationship between chromosome-level substitution rates across species and chromosome length using a linear regression.
+**Chromosome:** We indexed the genomic position of each chromosome using a bed file generated from the annotated pygmy sperm whale reference genome, extracted SNP data on a per-chromosome basis, and estimated a substitution rate ($\mu$) for each chromosome of each genome included in the study as described above. We used a Shapiro-Wilk normality test to determine that this substitution rate dataset is not normally distributed (p = `r round(chrom_normality$p.value, digits = 7)`). We therefore used a non-parametric Kruskal-Wallis analysis [@kruskal_wallis52] to determine whether substitution rate varies significantly among chromosomes across 18 species included in the study (excluding pygmy sperm whale), and a post hoc Dunn test [@dunn64] to identify chromosomes driving any signal of differentiation. Finally, we tested for a relationship between chromosome-level substitution rates across species and chromosome length using a linear regression.
 
 **Inclusion of coding vs non-coding regions:** We indexed the genomic position of coding and non-coding regions using a bed file generated from the annotated pygmy sperm whale reference genome, extracted SNP data in each region, and estimated substitution rates ($\mu$) in coding and non-coding regions of each genome included in the study. We used a Shapiro-Wilk normality test to determine that this substitution rate dataset is not normally distributed (p = `r round(coding_normality$p.value, digits = 2)`). We then used a Kruskal-Wallis test to compare substitution rate estimates between these two regions across 18 species, excluding the pygmy sperm whale.
 
-**Maximum read-depth cutoff:** We first grouped all substitutions into bins between read depths of 11-500 reads (i.e. 11-20, 21-30, ... 491-500) and calculated the cumulative number of substitutions at each depth bin. Following this, we calculated substitution rate ($\mu$) for each species at maximum read depth cutoffs from 10-500. Finally, we use a generalized additive model to test whether read depth is a significant driver of variability in substitution rate estimates and a Kruskal-Wallis test to estimate the size of the effect of read depth on substitution rate estimates.
+**Maximum read depth threshold:** We first grouped all substitutions into bins between read depths of 10-500 reads (i.e. 10-20, 21-30, ... 491-500) and calculated the cumulative number of substitutions at each depth bin. Following this, we calculated substitution rate ($\mu$) for each species at maximum read depth cutoffs from 10-500. Finally, we use a generalized additive model to test whether read depth is a significant driver of variability in substitution rate estimates and a Kruskal-Wallis test to estimate the size of the effect of read depth on substitution rate estimates.
 
 **Divergence date estimates:** We generated estimates of substitution rate ($\mu$) using fossil-dated divergence times ($t$) from McGowen et al. [-@mcgowen_etal20] (6-partition AR model) and Lloyd and Slater [-@lloyd_slater21] (SAFE metatree analysis), as well as an average across all published divergence times from TimeTree[@kumar_etal17] (timetree.org, Supplemental Table S1). We then re-estimated whole genome substitution rate using each of the species-specific divergence dates. We used a Shapiro-Wilk normality test to determine that this substitution rate dataset is normally distributed (p = `r round(div_normality$p.value, digits = 2)`) and used an ANOVA to compare substitution rate differentiation across the three strata.
 
-**Ancestral heterozygosity:** Because the ancestral heterozygosity ($\pi_{anc}$) of a species is unknown and unknowable using currently available technology, we generated substitution rate estimates under five different states of $\pi_{anc}$. First, we estimated substitution rate ($\mu$) without correcting for $\pi_{anc}$, and by correcting for $\pi_{anc}$ under the assumption that the contemporary genomic heterozygosity of each species is equivalent to its ancestral heterozygosity, i.e., using a whole-genome estimate of heterozygosity from each species from Morin et al. (2025) to correct for $\pi_{anc}$. We further tested the sensitivity of our estimates of $\mu$ to a range of values of $\pi_{anc}$ by re-estimating $\mu$ for every species using the maximum and minimum reported values of $\pi$ within cetaceans from Morin et al. (2025). We used a Shapiro-Wilk normality test to determine that this substitution rate dataset is not normally distributed (p = `r round(pi_normality$p.value, digits = 7)`) and used a non-parametric Kruskal-Wallis test with an ad hoc Dunn test and Bonferroni correction to compare substitution rate differentiation across the five different $\pi_{anc}$ estimates.
+**Ancestral heterozygosity:** Because the ancestral heterozygosity ($\pi_{anc}$) of a species is unknown and unknowable using currently available technology, we generated substitution rate estimates under five different states of $\pi_{anc}$. First, we estimated substitution rate ($\mu$) without correcting for $\pi_{anc}$, and by correcting for $\pi_{anc}$ under the assumption that the contemporary genomic heterozygosity of each species is equivalent to its ancestral heterozygosity, i.e., using a whole-genome estimate of heterozygosity from each species from Morin et al. (2025) to correct for $\pi_{anc}$. We further tested the sensitivity of our estimates of $\mu$ to a range of values of $\pi_{anc}$ by re-estimating $\mu$ for every species using the maximum and minimum reported values of $\pi$ within cetaceans from Morin et al. (2025). We used a Shapiro-Wilk normality test to determine that this substitution rate dataset is not normally distributed (p = `r round(pi_normality$p.value, digits = 7)`) and used a non-parametric Kruskal-Wallis test with a post hoc Dunn test and Bonferroni correction to compare substitution rate differentiation across the five different $\pi_{anc}$ estimates.
 
 ## Results {-}
 
-For each combination of species and reference genome, we generated 18 estimates of whole-genome substitution rate by varying estimates of divergence date, ancestral heterozygosity, and annual vs. generational substitution rate estimates. Using the pygmy sperm whale reference genome, divergence date from McGowen et al. [-@mcgowen_etal20], and without correcting for ancestral heterozygosity, we also generated an estimate of substitution rate at each chromosome (n = 20 autosomes plus X chromosome), in both coding and non-coding regions (n = 2 per species), and at maximum read depths of 20, 30, 40...500 (n = 50 per species).
+Aligning sequence data from each of the 19 species in this study with up to three reference genomes resulted in a total of 54 genome alignments; alignments between sequence data and reference genome were excluded if they were generated from the same sample, as is the case for the killer whale, pygmy sperm whale, and North Atlantic right whale. Average read depth and % reads mapping to the reference genome are reported in Supplemental Table S2. For each combination of species and reference genome, we generated 18 estimates of whole-genome substitution rate by varying estimates of divergence date, ancestral heterozygosity, and annual vs. generational substitution rate estimates. Using the pygmy sperm whale reference genome, divergence date from McGowen et al. [-@mcgowen_etal20], and without correcting for ancestral heterozygosity, we also generated an estimate of substitution rate at each chromosome (n = 20 autosomes plus X chromosome), in both coding and non-coding regions (n = 2 per species), and at maximum read depths of 20, 30, 40...500 (n = 50 per species).
 
 Whole genome substitution rate varies among individual species included in the study; rates largely fall between previously published average estimates for mysticetes and odontocetes (Figure 1).
 
@@ -192,7 +200,7 @@ Whole genome substitution rate varies among individual species included in the s
 
 <br>
 
-```{r whole_genome_rate, fig.align = "center", fig.height = 5, fig.width = 10, fig.cap = "Figure 1. Left: Whole genome annual substitution rate for each cetacean species included in the study, colored by species. Warm colors = mysticetes. Cool colors = odontocetes. Reference distance shown by shape. Species abbreviation codes as in Table 1. Average annual mysticete and odontocete substitution rate estimates from Dornburg et al. 2012 (UCLN model) shown as dashed and dot-dash lines, respectively. Images from phylopic.org. Right: Difference in substitution rates between odontocetes (blue) and mysticetes (yellow) across three divergence time strata."}
+```{r whole_genome_rate, fig.align = "center", fig.height = 5, fig.width = 10, fig.cap = "Figure 1. Left: Whole genome annual substitution rate for each cetacean species included in the study, colored by species. Warm colors = mysticetes. Cool colors = odontocetes. Reference distance shown by shape. Species abbreviation codes as in Table 1. Average annual mysticete and odontocete substitution rate estimates from Dornburg et al. 2012 (UCLN model) shown as dashed and dot-dash lines, respectively. Images from phylopic.org and rphylopic. Right: Difference in substitution rates between odontocetes (blue) and mysticetes (yellow) across three divergence time strata."}
 
 minke <- get_phylopic(uuid = get_uuid(name ="Balaenoptera acutorostrata",n=2)[2])
 blue <- get_phylopic(uuid = get_uuid(name = "Balaenoptera musculus",n=2)[1])
@@ -221,40 +229,44 @@ species_mrate_plot <- species_mrate_year %>%
                           TRUE~rate)) %>% 
 ggplot(aes(x=rate,y=abbrev, color = species)) +
     geom_point(size=0.5, shape = 17, alpha = 0) +
-  geom_point(data=mult_refs_year, aes(x=rate,y=abbrev,
-                                      shape=ref_dist, color = species), alpha = 0.5,
-             size = 3.7) +
-  labs(y="Species", x="Subsitutions/site/year") +
-  theme_light() +
-  theme(text = element_text(size = 14), plot.subtitle = element_text(size = 14)) +
-  guides(color=FALSE) +
-  theme(plot.margin = unit(c(10,30,0,0), 'pt'), axis.title.y = element_text(margin = margin(t=0,r=12,b=0,l=5)),
-        axis.title.x = element_text(margin = margin(t=12,r=0,b=5,l=0))) +
-  geom_vline(aes(xintercept=9.1e-10), linetype="dotdash") +
-  geom_vline(aes(xintercept=2.2e-10), linetype="dashed") +
-  add_phylopic(Kbre, x = 1.15e-10, y = 19, width = NA, height = 0.3) +
-  add_phylopic(Psin, x = 1.15e-10, y = 18, width = NA, height = 0.3) +
-  add_phylopic(Scoe, x = 1.15e-10, y = 17, width = NA, height = 0.45) +
-  add_phylopic(Ddel, x = 1.15e-10, y = 16, width = NA, height = 0.4) +
-  add_phylopic(Lalb, x = 1.15e-10, y = 15, width = NA, height = 0.4) +
-  add_phylopic(Pele, x = 1.15e-10, y = 14, width = NA, height = 0.4) +
-  add_phylopic(Ggri, x = 1.15e-10, y = 13, width = NA, height = 0.6) +
-  add_phylopic(Pcra, x = 1.15e-10, y = 12, width = NA, height = 0.45) +
-  add_phylopic(Gmel, x = 1.15e-10, y = 11, width = NA, height = 0.45) +
-  add_phylopic(Oorc, x = 1.15e-10, y = 10, width = NA, height = 0.7) +
-  add_phylopic(Igeo, x = 1.15e-10, y = 9, width = NA, height = 0.3) +
-  add_phylopic(Mden, x = 1.15e-10, y = 8, width = NA, height = 0.4) +
-  add_phylopic(Hamp, x = 1.15e-10, y = 7, width = NA, height = 0.4) +
-  add_phylopic(minke, x = 1.15e-10, y = 6, width = NA, height = 0.6) +
-  add_phylopic(rice, x = 1.2e-10, y = 5, width = NA, height = 0.6) +
-  add_phylopic(Mnov, x = 1.15e-10, y = 4, width = NA, height = 0.8) +
-  add_phylopic(Egla, x = 1.2e-10, y = 3, width = NA, height = 0.8) +
-  add_phylopic(Erob, x = 1.2e-10, y = 2, width = NA, height = 0.7) +
-  add_phylopic(blue, x = 1.24e-10, y = 1, width = NA, height = 0.9) +
+    geom_point(data=mult_refs_year, aes(x=rate,y=abbrev,
+                                        shape=ref_dist, 
+                                        color = species), 
+              alpha = 0.5,
+              size = 3.7) +
+  geom_vline(xintercept=9.1e-10, linetype="dotdash") +
+  geom_vline(xintercept=2.2e-10, linetype="dashed") +
+  #add_phylopic(Kbre, x = 1.15e-10, y = 19, ysize = 0.3) +
+  #add_phylopic(Psin, x = 1.15e-10, y = 18, width = NA, height = 0.3) +
+  #add_phylopic(Scoe, x = 1.15e-10, y = 17, width = NA, height = 0.45) +
+  #add_phylopic(Ddel, x = 1.15e-10, y = 16, width = NA, height = 0.4) +
+  #add_phylopic(Lalb, x = 1.15e-10, y = 15, width = NA, height = 0.4) +
+  #add_phylopic(Pele, x = 1.15e-10, y = 14, width = NA, height = 0.4) +
+  #add_phylopic(Ggri, x = 1.15e-10, y = 13, width = NA, height = 0.6) +
+  # add_phylopic(Pcra, x = 1.15e-10, y = 12, width = NA, height = 0.45) +
+  # add_phylopic(Gmel, x = 1.15e-10, y = 11, width = NA, height = 0.45) +
+  # add_phylopic(Oorc, x = 1.15e-10, y = 10, width = NA, height = 0.7) +
+  # add_phylopic(Igeo, x = 1.15e-10, y = 9, width = NA, height = 0.3) +
+  # add_phylopic(Mden, x = 1.15e-10, y = 8, width = NA, height = 0.4) +
+  # add_phylopic(Hamp, x = 1.15e-10, y = 7, width = NA, height = 0.4) +
+  # add_phylopic(minke, x = 1.15e-10, y = 6, width = NA, height = 0.6) +
+  # add_phylopic(rice, x = 1.2e-10, y = 5, width = NA, height = 0.6) +
+  # add_phylopic(Mnov, x = 1.15e-10, y = 4, width = NA, height = 0.8) +
+  # add_phylopic(Egla, x = 1.2e-10, y = 3, width = NA, height = 0.8) +
+  # add_phylopic(Erob, x = 1.2e-10, y = 2, width = NA, height = 0.7) +
+  # add_phylopic(blue, x = 1.24e-10, y = 1, width = NA, height = 0.9) +
   scale_color_manual(values = species_pal) +
   #xlim(1.05e-10, 9.5e-10) +
   labs(shape = "Reference\nDistance") +
-  theme(legend.position = "bottom")
+  labs(y="Species", x="Subsitutions/site/year") +
+  theme(legend.position = "bottom") +
+  theme_light() +
+  theme(text = element_text(size = 14), 
+        plot.subtitle = element_text(size = 14)) +
+  guides(color=FALSE) +
+  theme(plot.margin = unit(c(10,30,0,0), 'pt'), 
+        axis.title.y = element_text(margin = margin(t=0,r=12,b=0,l=5)),
+        axis.title.x = element_text(margin = margin(t=12,r=0,b=5,l=0)))
 
 right <- mult_refs_year %>% 
   arrange(rate) %>%
@@ -265,9 +277,9 @@ right <- mult_refs_year %>%
   #facet_wrap(~time_step, scales = "free_y") +
   labs(x="Reference genome", y="Subsitutions/site/year") +
   scale_color_manual(values=pnw_palette(n=6,name="Cascades")[c(3,6)],
-                     name = "suborder") +
+                     name = "") +
   scale_fill_manual(values=pnw_palette(n=6,name="Cascades")[c(3,6)],
-                     name = "suborder") +
+                     name = "") +
   #scale_color_manual(values=c("#297A8EFF","#FDAE32FF"), name = "suborder") +
   #scale_fill_manual(values=c("#297A8EFF","#FDAE32FF"), name = "suborder") +
   scale_alpha(guide="none") +
@@ -281,24 +293,24 @@ right <- mult_refs_year %>%
   #guides(color = "none") +
   theme(legend.position = "bottom")
 
-species_mrate_plot | right + plot_layout(guides = "collect") & theme(legend.position = 'bottom')
+(species_mrate_plot | right) + plot_layout(guides = "collect") & theme(legend.position = 'bottom')
 ```
 
 ### Phylogenetic or demographic effects on substitution rate
 
-We first examined the effect of phylogenetic inertia on substitution rate, and found that annual substitution rate was significantly different between the two cetacean suborders (ANOVA p = `r format(summary(infraorder_aov_year)[[1]][1,5], digits = 2)`, F = `r round(summary(infraorder_aov_year)[[1]][["F value"]][1],digits = 2)`, Figure 2) and accounts for approximately `r round(summary(infraorder_aov_year)[[1]][1,2]/(summary(infraorder_aov_year)[[1]][1,2]+summary(infraorder_aov_year)[[1]][2,2]), digits = 2)*100`% of annual substitution rate variability, with substitution rates that were significantly lower in mysticetes than in odontocetes.
+We first examined the effect of phylogenetic inertia on substitution rate and found that annual substitution rate was significantly different between the two major cetacean clades (ANOVA p = `r format(summary(infraorder_aov_year)[[1]][1,5], digits = 2)`, F = `r round(summary(infraorder_aov_year)[[1]][["F value"]][1],digits = 2)`, Figure 2) and accounts for approximately `r round(summary(infraorder_aov_year)[[1]][1,2]/(summary(infraorder_aov_year)[[1]][1,2]+summary(infraorder_aov_year)[[1]][2,2]), digits = 2)*100`% of annual substitution rate variability, with substitution rates that were significantly lower in mysticetes than in odontocetes.
 
 We then re-analyzed substitution rate between suborders using generational substitution rates, and found no significant differentiation (ANOVA p = `r format(summary(infraorder_aov_gen)[[1]][1,5], digits = 2)`, Figure 2). Further, the observed pattern in substitution rate differentiation between suborders is flipped, with a higher mean generational substitution rate in the mysticetes than in the odontocetes.
 
-All three of maximum lifespan, asymptotic length, and generation time were found to be significant (p<0.05) drivers of annual mutation rate, controlling for phylogenetic inertia, in the AIC-selected model (AIC = `r round(pgls_year_models$AIC[4])`). Maximum lifespan had a relatively small positive effect on annual mutation rate, while asymptotic length and generation time both had relatively larger negative effects on annual mutation rate. Figure 2 illustrates the observed decrease in annual mutation rates with increasing generation time, which was the covariate with lowest p-value (p = `r round(lifespan_year_tTable[4,4], 3)`).
+All three variables - maximum lifespan, asymptotic length, and generation time - were found to be significant (p<0.05) drivers of annual mutation rate (controlling for phylogenetic inertia) in the AIC-selected model (AIC = `r round(pgls_year_models$AIC[4])`, next model $\Delta$AIC = `r round(pgls_year_models$AIC[3] - pgls_year_models$AIC[4])`). Maximum lifespan had a relatively small positive effect on annual mutation rate, while asymptotic length and generation time both had relatively larger negative effects on annual mutation rate. Figure 2 illustrates the observed decrease in annual mutation rates with increasing generation time, which was the covariate with lowest p-value (p = `r round(lifespan_year_tTable[4,4], 3)`). Supplemental Figure S1 shows predicted mutation rates by generation time and lifespan, holding asymptotic length at the mean across all species in the study (`r round(mean(species_mrate_year$length_m), digits = 1)` m).
 
-Maximum lifespan was a significant positive driver of generational substitution rate in the AIC-selected model, again controlling for phylogenetic inertia (p = `r round(lifespan_tTable[2,4], 5)`, Figure 2). Models including asymptotic length had higher AIC values than the model with lifespan as the only parameter; it follows that asymptotic length was not a significant predictor of generational substitution rate when considered as the only model parameter or in combination with maximum lifespan. 
-
-<br>
+Maximum lifespan was a significant positive driver of generational substitution rate in the AIC-selected model (AIC = `r AIC(lifespan_pgls_gen)`), again controlling for phylogenetic inertia (p = `r round(lifespan_tTable[2,4], 5)`, Figure 2). The model including asymptotic length had higher a AIC value than the model with lifespan as the only parameter (next model $\Delta$AIC = `r round(AIC(lifesize_pgls_gen) - AIC(lifespan_pgls_gen))`); it follows that asymptotic length was not a significant predictor of generational substitution rate when considered as the only model parameter or in combination with maximum lifespan. 
 
 <br>
 
-```{r phylogenic_effects, cache = FALSE, fig.width = 10, fig.height = 5, fig.align = "center", fig.cap = "Figure 2. Top: Variability in annual (left) and generational (right) substitution rate estimated in two suborders. Bottom: Phylogeny-controlled linear trend in annual subsitution rate by species' generation time (left) and generational substitution rate by species' asymptotic lifespan (right). Points are colored by species in the top two plots and by suborder in the bottom two plots."}
+<br>
+
+```{r phylogenic_effects, cache = FALSE, fig.width = 10, fig.height = 5, fig.align = "center", fig.cap = "Figure 2. Top: Variability in annual (left) and generational (right) substitution rate estimated in two suborders. Bottom: Phylogeny-controlled linear trend in annual subsitution rate by species' generation time (left) and generational substitution rate by species' asymptotic lifespan (right). Points are colored by species (as in Figure 1) in the top two plots; warmer colors are mysticetes and cooler colors are odontocetes. Points are colored by cetacean clade in the bottom two plots."}
 
 fig8a <- ggplot(data=species_mrate_year, aes(x=as.factor(infraorder), y=rate, fill=infraorder, color=infraorder)) +
   geom_boxplot(alpha = 0.6, outliers = FALSE) +
@@ -321,7 +333,7 @@ fig8a <- ggplot(data=species_mrate_year, aes(x=as.factor(infraorder), y=rate, fi
   #geom_quasirandom(aes(color = species, dodge.width = 0.000001)) +
   scale_color_manual(values = species_pal)
 
-fig8c <- ggplot(data=species_mrate_gen, aes(x=infraorder, y=rate, fill=infraorder, color=infraorder)) +
+fig8b <- ggplot(data=species_mrate_gen, aes(x=infraorder, y=rate, fill=infraorder, color=infraorder)) +
   geom_boxplot(alpha = 0.6, outliers = FALSE) +
   labs(x=NULL, y="Subsitutions/site/gen") +
   theme_light() +
@@ -340,69 +352,7 @@ fig8c <- ggplot(data=species_mrate_gen, aes(x=infraorder, y=rate, fill=infraorde
   geom_quasirandom(aes(color = species, dodge.width = 0.000001)) +
   scale_color_manual(values = species_pal)
 
-# fig8ainset <- ggplot(data=species_mrate_year %>% filter(abbrev != "Igeo"), aes(x=infraorder, y=rate, fill=infraorder, color=infraorder)) +
-#   geom_boxplot(aes(alpha=0.5)) +
-#   theme_light() +
-#   theme(text = element_text(size = 14), legend.position = "none",
-#         axis.title = element_blank(),
-#         axis.text = element_blank(),
-#         plot.margin = unit(c(0, 0, 0, 0), "null"),
-#         panel.margin = unit(c(0, 0, 0, 0), "null"),
-#         axis.ticks = element_blank()) +
-#   scale_color_manual(values=c("#FDAE32FF", "#297A8EFF")) +
-#   scale_fill_manual(values=c("#FDAE32FF", "#297A8EFF")) +
-#   scale_alpha(guide="none") +
-#   new_scale_color() +
-#   geom_quasirandom(aes(color = species, dodge.width = 0.000001)) +
-#   scale_color_manual(values = species_pal)
-
-# fig8b <- ggplot(data=family_data, aes(x=family, y=rate, fill=family, color=family)) +
-#   geom_boxplot(aes(alpha=0.6)) +
-#   labs(x=NULL, y=NULL) +
-#   theme_light() +
-#   theme(text = element_text(size = 14)) +
-#   scale_fill_manual(values=pnw_palette(n=6,name="Cascades")[c(1,4,5)]) +
-#   scale_color_manual(values=pnw_palette(n=6,name="Cascades")[c(1,4,5)]) +
-#   scale_alpha(guide="none") +
-#   theme(plot.margin = unit(c(10,30,0,0), 'pt'), axis.title.y = element_text(margin = margin(t=0,r=12,b=0,l=5)),
-#         axis.title.x = element_text(margin = margin(t=12,r=0,b=5,l=0)), legend.position = "none") +
-#   new_scale_color() +
-#   geom_quasirandom(aes(color = species, dodge.width = 0.000001)) +
-#   scale_color_manual(values = species_pal) +
-#   scale_x_discrete(guide = guide_axis(n.dodge=2))
-# fig8cinset <- ggplot(data=species_mrate_gen %>% filter(abbrev != "Igeo"), aes(x=infraorder, y=rate, fill=infraorder, color=infraorder)) +
-#   geom_violin(aes(alpha=0.6)) +
-#   theme_light() +
-#   theme(text = element_text(size = 14), legend.position = "none",
-#         axis.title = element_blank(),
-#         axis.text = element_blank(),
-#         plot.margin = unit(c(0, 0, 0, 0), "null"),
-#         panel.margin = unit(c(0, 0, 0, 0), "null"),
-#         axis.ticks = element_blank()) +
-#   scale_fill_manual(values=pnw_palette(n=6,name="Cascades")[c(3,6)]) +
-#   scale_color_manual(values=pnw_palette(n=6,name="Cascades")[c(3,6)]) +
-#   scale_alpha(guide="none") +
-#   new_scale_color() +
-#   geom_quasirandom(aes(color = species, dodge.width = 0.000001)) +
-#   scale_color_manual(values = species_pal)
-# 
-# fig8d <- ggplot(data=family_data_gen, aes(x=family, y=rate, fill=family, color=family)) +
-#   geom_boxplot(aes(alpha=0.6)) +
-#   labs(x=NULL, y=NULL) +
-#   theme_light() +
-#   theme(text = element_text(size = 14)) +
-#   scale_fill_manual(values=pnw_palette(n=6,name="Cascades")[c(1,4,5)]) +
-#   scale_color_manual(values=pnw_palette(n=6,name="Cascades")[c(1,4,5)]) +
-#   scale_alpha(guide="none") +
-#   theme(plot.margin = unit(c(10,30,0,0), 'pt'), axis.title.y = element_text(margin = margin(t=0,r=12,b=0,l=5)),
-#         axis.title.x = element_text(margin = margin(t=12,r=0,b=5,l=0)), legend.position = "none") +
-#   new_scale_color() +
-#   geom_quasirandom(aes(color = species, dodge.width = 0.000001)) +
-#   scale_color_manual(values = species_pal) +
-#   scale_x_discrete(guide = guide_axis(n.dodge=2))
-
-
-((fig8a | fig8c) / (mrate_gentime_year_plot | mrate_life_lm_plot)) + plot_layout(axes = "collect_y", guides = "collect")
+((fig8a | fig8b) / (mrate_gentime_year_plot | mrate_life_lm_plot)) + plot_layout(axes = "collect_y", guides = "collect")
                    
 ```
 
@@ -413,20 +363,19 @@ fig8c <- ggplot(data=species_mrate_gen, aes(x=infraorder, y=rate, fill=infraorde
 ### Pipeline effects on substitution rate
 
 #### Reference species
-The reference genome used had the greatest overall magnitude of effect among all factors tested in this study; a species' divergence time from the reference accounted for most of this effect (Figure 1, Table 3). Reference genomes for this analysis were chosen to reflect three periods of evolutionary divergence: deep divergence, intermediate divergence, and recent divergence. Substitution rate per year was highest in most species when compared to the deep divergence reference genome. Comparison between the three strata indicates that annual substitution rate has been decreasing since divergence from the hippo, with a greater rate of slowing in mysticetes than odontocetes. Yearly substitution rate estimates did not differ significantly across mysticetes and odontocetes when aligned to the deep reference genomes, but did vary significantly when aligned to the intermediate and recently diverged genomes, with greater divergence when compared to the recent reference as compared to the intermediate reference (Figure 1).
+The reference genome used had the greatest overall magnitude of effect among all factors tested in this study; a species' divergence time from the reference accounted for most of this effect (Figure 1, Table 3). Reference genomes for this analysis were chosen to reflect three periods of evolutionary divergence: deep divergence, intermediate divergence, and recent divergence. Substitution rate per year was highest in most species when compared to the deep divergence reference genome. Annual substitution rate estimates increase with increasing divergence from the reference genome, and aligning to more recently diverged species results in a higher mutation rate in mysticetes than odontocetes. Yearly substitution rate estimates did not differ significantly between mysticetes and odontocetes when aligned to the deep reference genomes, but did differ significantly when aligned to the intermediate (KW p = 0.0007) and recently diverged genomes (KW p = 0.002; Figure 1).
 
 #### Chromosome
-
-Annual substitution rates varied significantly among chromosomes (Kruskal-Wallis p = `r round(kw_chrom$p.value, digits = 28)`). The range in substitution rates across chromosomes within each species (mean range = `r round(chrom_rate_range$mean, digits = 11)`) was similar to the range in whole genome substitution rates across all species included in the study (`r round(species_rate_range$ratediff, digits = 12)`. Chromosome-level substitution rates were significantly different in at least half of the pairwise comparisons in chromosomes 4, 5, 14-20. The substitution rate was significantly lower in chromosome X than other chromosomes (Figure 3). Broadly, relative patterns in substitution rate were consistent across chromosomes, with odontocete rates higher than mysticete substitution rates in all chromosomes. Across all species, variability in substitution rate correlated significantly with chromosome size (linear regression p < 0.0001), with lower substitution rates in larger chromosomes (Figure 3).
+Annual substitution rates varied significantly among chromosomes (Kruskal-Wallis p = `r round(kw_chrom$p.value, digits = 28)`; Figure 3). The range in substitution rates across chromosomes within each species (mean range = `r round(chrom_rate_range$mean, digits = 11)`) was similar to the range in whole genome substitution rates across all species included in the study (`r round(species_rate_range$ratediff, digits = 12)*-1`). Chromosome-level substitution rates were significantly different in at least half of the pairwise comparisons in chromosomes 4, 5, and 14-20. The substitution rate was significantly lower in chromosome X than other chromosomes. Broadly, relative patterns in substitution rate were consistent across chromosomes, with odontocete rates higher than mysticete substitution rates in all chromosomes. Across all species, variability in substitution rate correlated significantly with chromosome size (linear regression p < 0.0001), with lower substitution rates in larger chromosomes.
 
 #### Coding vs. non-coding regions
-Annual substitution rate estimates were not significantly different in coding vs. noncoding regions (Kruskal-Wallis p=`r round(code_kw$p.value,digits = 8)`,  Figure 3). Rates were marginally higher in non-coding regions compared to coding regions across all species included in the study, increasing by an average of `r round(mean(coding_difference$diff_rate), digits = 12)` substitution/site/year (min = `r round(min(coding_difference$diff_rate), digits = 12)`, max = `r round(max(coding_difference$diff_rate), digits = 12)`). Similar to the relative patterns observed among species' chromosome-level substitution rates, relative substitution rates were similar in coding and non-coding regions, with most odontocetes having higher substitution rates than mysticetes.
+Annual substitution rate estimates were not significantly different in coding vs. non-coding regions (Kruskal-Wallis p=`r round(code_kw$p.value,digits = 8)`,  Figure 3). Rates were marginally higher in non-coding regions compared to coding regions across all species included in the study, increasing by an average of `r round(mean(coding_difference$diff_rate), digits = 12)` substitutions/site/year (min = `r round(min(coding_difference$diff_rate*-1), digits = 12)`, max = `r round(coding_difference %>% arrange(diff_rate) %>% slice_head() %>% pull(diff_rate), digits = 12)`). Similar to the relative patterns observed among species' chromosome-level substitution rates, relative substitution rates were similar in coding and non-coding regions, with most odontocetes having higher substitution rates than mysticetes.
 
 <br>
 
 <br>
 
-```{r chromosome_position, fig.align = "center", fig.height = 5, fig.width = 10, fig.cap = "Figure 3. Top: Annual substitution rate across chromosomes aligned to the pygmy sperm whale reference genome. Red stars indicate chromosomes that were significantly different from at least 10 chromosomes. Bottom left: Annual substitution rate in coding vs. non-coding regions of the genome. Bottom right: Linear regression showing decreasing mutation rate with increasing chromosome size. Points are colored by species in both subplots; warmer colors are mysticetes and cooler colors are odontocetes."}
+```{r chromosome_position, fig.align = "center", fig.height = 5, fig.width = 10, fig.cap = "Figure 3. Top: Annual substitution rate across chromosomes aligned to the pygmy sperm whale reference genome. Red stars indicate chromosomes that were significantly different from at least 10 chromosomes. Bottom left: Annual substitution rate in coding vs. non-coding regions of the genome. Bottom right: Linear regression showing decreasing mutation rate with increasing chromosome size. Points are colored by species in all subplots; warmer colors are mysticetes and cooler colors are odontocetes."}
 
 chromrate_plot <- mrate_by_chrom %>% 
   left_join(species_mrate_year %>% dplyr::select(species, abbrev), by = c("species" = "abbrev")) %>% 
@@ -478,25 +427,22 @@ chromrate_plot / (coderate_plot + sizerate_plot) + plot_layout(guides = "collect
 
 <br>
 
-#### Genotyping read depth
-
-Across all species, annual substitution rate estimates decrease rapidly with increasing maximum read depth cutoff toward an asymptotic minimum substitution rate estimate (Figure 4). Most species' substitution rate estimates level out at a maximum read depth cutoff between 150 and 250 reads. GAM modeling indicated that read depth was a significant predictor of substitution rate estimate (p < 0.0001), and a Kruskal-Wallis test confirmed that substitution rates varied significantly (p << 0.001) among cumulative read depth bins (e.g. read depth of 10-20, 10-30, 10-40 ... 10-500). This effect was driven primarily by variability below a maximum read depth of 150, where mutation rate estimates stabilized.
+#### Maximum read depth filters
+At maximum read depth thresholds less than ~150-200, annual substitution rate estimates vary with increasing maximum read depth cutoff (Figure 4). Most species' substitution rate estimates level out at a maximum read depth cutoff between 150 and 250 reads. GAM modeling indicated that read depth was a significant predictor of substitution rate estimate (p << 0.0001), and a Kruskal-Wallis test confirmed that substitution rates varied significantly (p = 0.005) among cumulative read depth bins (e.g. read depth of 10-20, 10-30, 10-40 ... 10-500). This effect was driven primarily by variability below a maximum read depth of approximately 150, where mutation rate estimates stabilized.
 
 #### Divergence date estimates
-
-Varying divergence date estimates did not have a significant effect on annual substitution rate estimates, (Kruskal-Wallis p=`r round(div_kw$p.value,digits = 2)`,  Figure 4). Divergence dates from Lloyd and Slater [-@lloyd_slater21] resulted in the highest within-group variability in substitution rate estimates among species, driven primary by differences between the two suborders, and relative substitution rates among species differed slightly among all three strata included in this test.
+Varying divergence date estimates did not have a significant effect on annual substitution rate estimates (Kruskal-Wallis p=`r round(div_kw$p.value,digits = 2)`,  Figure 4). Divergence dates from Lloyd and Slater [-@lloyd_slater21] resulted in the highest within-group variability in substitution rate estimates among species, driven primary by variability at the suborder level, and relative substitution rates among species differed slightly among all three strata included in this test.
 
 #### Ancestral heterozygosity
-
 Varying ancestral heterozygosity also had a significant effect on annual substitution rate estimates (Kruskal-Wallis p=`r round(pi_kw$p.value,digits = 3)`,  Figure 4). This was driven by the group of substitution rates that were corrected using the maximum reported cetacean heterozygosity in Morin et al. (2025), which were significantly different from all other correction methods. We did not find any other significant differences across all other pairwise comparisons of correction methods. 
 
 <br>
 
 <br>
 
-```{r read_depth, fig.align = "center", fig.height = 5, fig.width = 10, fig.cap = "Figure 4. Left: Annual substitution rate (substitutions/site/year) estimated with varying upper read depth cutoff for genotyping variants along the genome. Right top: Annual substitution rate (substitutions/site/year) estimated using divergence times from Lloyd and Slater 2021, McGowen et al. 2020, and Timetree.org. Right bottom: Annual substitution rate (substitutions/site/year) estimated using five approaches to accounting for ancestral heterozygosity: 1) no $\\pi_{anc}$, 2) $\\pi_{anc}$ equal to contemporary heterozygosity, 3) $\\pi_{anc}$ equal to maximum cetacean heterozygosity, 4) $\\pi_{anc}$ equal to mean cetacean heterozygosity, and 5) $\\pi_{anc}$ equal to minimum cetacean heterozygosity. Red stars indicate chromosomes that were significantly different in > 5 post hoc pairwise comparisons."}
+```{r read_depth, fig.align = "center", fig.height = 5, fig.width = 10, fig.cap = "Figure 4. Left: Annual substitution rate (substitutions/site/year) estimated with varying upper read depth cutoff for genotyping variants along the genome. Top plot shows maximum read depth up to 500, and bottom plot zooms in on maximum read depths between 20 and 200. Right top: Annual substitution rate (substitutions/site/year) estimated using divergence times from Lloyd and Slater 2021, McGowen et al. 2020, and Timetree.org. Right bottom: Annual substitution rate (substitutions/site/year) estimated using five approaches to accounting for ancestral heterozygosity: 1) no $\\pi_{anc}$, 2) $\\pi_{anc}$ equal to contemporary heterozygosity, 3) $\\pi_{anc}$ equal to maximum cetacean heterozygosity, 4) $\\pi_{anc}$ equal to mean cetacean heterozygosity, and 5) $\\pi_{anc}$ equal to minimum cetacean heterozygosity. Red stars indicate strata that were significantly different in post hoc pairwise comparisons."}
 
-rd_mrate_plot <- ggplot(data = mrate_read_depth_all, aes(x=read_depth, y=cum_rate))+
+rd_mrate_plot <- ggplot(data = mrate_read_depth_all, aes(x=read_depth, y=cum_rate_maxthresh))+
   geom_line(aes(color = species.y),size = 0.5) +
   theme_light() +
   guides(color = FALSE) +
@@ -505,6 +451,9 @@ rd_mrate_plot <- ggplot(data = mrate_read_depth_all, aes(x=read_depth, y=cum_rat
   theme(legend.position = "none", legend.title = element_blank()) +
   theme(text = element_text(size = 14)) +
   scale_color_manual(values = species_pal, guide = "none") 
+
+rd_mrate_close <- rd_mrate_plot +
+  coord_cartesian(xlim = c(0,200))
 
 div_mrate_plot <- ggplot(data = div_test_data, 
                          aes(x=div_est, y=rate), alpha = 0.6) +
@@ -536,7 +485,7 @@ pi_mrate_plot <- ggplot(data = pi_test_data) +
                               "PIsummin" = "min")) +
   scale_color_manual(values = species_pal, guide = "none") 
 
-rd_mrate_plot + ((div_mrate_plot / pi_mrate_plot) + plot_layout(axis_titles = "collect_y")) + plot_layout(guides = "collect") & theme(legend.position = 'right')
+(rd_mrate_plot/ rd_mrate_close) | ((div_mrate_plot / pi_mrate_plot) + plot_layout(axis_titles = "collect_y")) + plot_layout(guides = "collect") & theme(legend.position = 'right')
 
 ```
 <br>
@@ -544,8 +493,7 @@ rd_mrate_plot + ((div_mrate_plot / pi_mrate_plot) + plot_layout(axis_titles = "c
 <br>
 
 #### Comparison among all pipeline effects
-
-We compared effect sizes ($\eta^2$) among strata for all pipeline tests (Table 3) to determine which parameters have the greatest effect on substitution rate estimates. Variability in reference species had the greatest effect on substitution rate estimates, and variability in phylogenetic distance to reference made up the majority of that effect. This was followed by variability driven by maximum read depth. Compared with these three effects, all others were comparatively small, with the choice of coding vs. non-coding regions having the least effect on estimated mutation rate.
+We compared effect sizes ($\eta^2$) among strata for all pipeline tests (Table 3) to determine relative effect of all parameters in this study on substitution rate estimates. Variability in reference species had the greatest effect on substitution rate estimates, and variability in phylogenetic distance to reference made up the majority of that effect. This was followed by variability driven by maximum read depth. Compared with these three effects, all others were comparatively small, with the choice of coding vs. non-coding regions having the least effect on estimated mutation rate.
 
 <br>
 
@@ -560,11 +508,13 @@ effect_data <- data.frame("Pipeline effect" = c("reference distance", "reference
   round(code_noncode_data %>% kruskal_effsize(rate~snp_type) %>% pull(effsize), digits = 3), 
   round(mrate_read_depth_all %>% kruskal_effsize(rate~read_depth) %>% pull(effsize), digits = 2), 
   round(div_test_data %>% kruskal_effsize(rate~div_est) %>% pull(effsize), digits = 2), 
-  round(pi_test_data %>% kruskal_effsize(rate~Pimethod) %>% pull(effsize), digits = 2))))
+  round(pi_test_data %>% kruskal_effsize(rate~Pimethod) %>% pull(effsize), digits = 2)))) %>% 
+  arrange(desc(eta))
 
 names(effect_data) <- c("Pipeline effect","$\\eta^2$")
 
 pander(effect_data, split.table = Inf, caption = "Table 3. Species abbreviation codes, genome source database, and accession number for each species used as a reference genome for alignment in this study.")
+
 ```
 
 <br>
@@ -573,27 +523,37 @@ pander(effect_data, split.table = Inf, caption = "Table 3. Species abbreviation 
 
 ## Discussion {-}
 
+Evolutionary variability in mutation rates has been described across broad taxonomic categories, e.g. eukaryotes [@lewin_eyre-walker25], vertebrates [@bergeron_etal23], mammals [@nabholz_etal08], and birds [@Nabholz2009a], and in cetaceans using subsets of genomic data [@Dornburg2012; @Jackson2009]. By interrogating the full nuclear genome, we found strong evidence for phylogenetic and demographic variability  in mutation rate among the cetacean species in our study, possibly driven by evolutionary shifts in lifespan and generation time. Cetacean mutation rate also varies throughout the genome, driven at least partially by chromosome size. In addition to ecological and evolutionary variability in mutation rate, we found that the way mutation rate is estimated will yield significantly different results. Relationships among species-specific mutation rates differed when examining annual vs. generational mutation rates and mutation rates by maximum read depth threshold, but otherwise remains relatively consistent.
+
 ### Evolutionary patterns in mutation rate {-}
 
-Species-specific mutation rate has varied considerably over the evolutionary history of cetaceans, and at any point in time varies considerably across chromosomes and between coding and non-coding regions. In addition to ecological and evolutionary variability in mutation rate, we found that the way mutation rate is estimated will yield significantly different results, both in specific mutation rate estimates as well as in observed relational patterns among species. 
+Perhaps most notably, we observed phylogenetic patterns in annual substitution rate supporting previous assertions that mysticetes have lower annual mutation rates than odontocetes [@Jackson2009; @Dornburg2012]. The same phylogenetic patterns were not observed using generational substitution rates; instead we found support for higher generational substitution rates in longer-lived species, supporting recent pedigree-based estimates of high generational mutation rates in some mysticetes [@suarez-menendez_etal23]. While these results may seem contradictory, they highlight the broad range of lifespans within cetaceans and suggest that annual mutation rate has evolved in response to the evolution of longer lifespans. It is possible that evolutionary selection has favored lower annual mutation rates within the long-lived Mysticeti. However, the much longer lifespans in many of these species still results in higher generational mutation rates in mysticetes even with lower annual mutation rates. A similar pattern has been observed when comparing annual and generational mutation rates in humans vs. mice [@lindsay_etal19]; one study incorporating 69 wild and domestic vertebrate species estimated that annual mutation rate varies 120-fold among species while generational mutation rate varies 40-fold [@bergeron_etal23], with generation time as a key driver of both. 
 
-Perhaps most notably, we observed phylogenetic patterns in annual substitution rate supporting previous assertions that mysticetes have lower annual mutation rates than odontocetes [@Jackson2009; @Dornburg2012]. While the same phylogenetic patterns were not observed using generational mutation rates, we instead found support for higher generational substitution rates in longer-lived species, supporting recent pedigree-based estimates of high generational mutation rates in mysticetes [@suarez-menendez_etal23]. While these results may seem contradictory, they highlight the broad range of lifespans within cetaceans and suggest that mutation rate has evolved in response to the evolution of longer lifespans. There may be evolutionary selection for lower annual mutation rates within the long-lived Mysticeti, but that phylogenetic trend does not fully counteract the effect of longer lifespans in these species, resulting in higher generational mutation rates in mysticetes even with lower annual mutation rates.
+Another notable pattern is the decline in species' substitution rate estimates driven by decreasing divergence time to the reference genome (Figure 1). While this observed pattern may reflect a true evolutionary process, it may also be caused by a decrease in mapping quality with increasing distance to the reference genome; a recent study indicates a small but significant effect of reference distance on the percent of reads mapped and percent missing data and a downstream increase in heterozygosity within a clade of trees [@mohn_etal26], although this study did not consider the potential conflation of observation bias (e.g. caused by differences in read mapping) with true evolutionary process driving changes in mutation rate. A similar study illustrated a decrease in heterozygosity with increasing distance to reference species within a clade of birds [@galla_etal19]. In our study, an average of `r mean_mapped$mean_mapped[2]`% of reads per species mapped to the distant reference, while `r round(mean_mapped$mean_mapped[3], digits = 1)`% of reads per species mapped to the most recently diverged reference and `r round(mean_mapped$mean_mapped[1], digits = 1)`% of reads per species mapped to the intermediate reference.
 
-Another notable pattern is the large variability in substitution rate estimates driven by the phylogenetic distance to the reference species. Our results indicate that substitution rate has not varied linearly over evolutionary time; rather, we found that the lowest substitution rates were estimated in reference to intermediate divergence times, with higher rates in both recent and deep divergence times (Figure 1). This could be caused by an excess of mapping errors in the hippopotamus reference genome. However, scaffold N50 indicates similar quality in all reference genomes used in the study; further, if this observed pattern were purely an effect of decreased mapping accuracy to references of increasing divergence, we would expect that estimated substitution rate increases linearly with increasing divergence. Based on this evidence we hypothesize a period of high mutation rates deep within the evolutionary history of cetaceans and hippos, followed by a period of low mutation rates. Although cetacean mutation rate seems to have increased in recent evolutionary history, it remains lower than rates based on deeper divergence within the cetacean phylogeny. Further, substitution rate estimates integrated over deep evolutionary time were not significantly different between the two cetacean suborders, but a pattern of differentiation emerges when considering intermediate divergence time and increases in magnitude in recent divergence time (Figure 1).
+On the other hand, from an evolutionary perspective lower mutation rates are generally thought to be advantageous as they reduce the prevalence of deleterious mutations, and are facilitated by larger effective population size ($N_e$) and more homogeneous environments [@andre_godelle06; @ohta92; @wei_etal22]. Our earlier observation that longer-lived cetaceans tended to have lower annual mutation rates may provide an explanation as to why mutation rate seems to have decreased more rapidly in mysticetes than in odontocetes. It is possible that the rapid decrease in mutation rates in observed mysticetes reflects an evolutionary process in response to longer lifespans, and may also be facilitated by ecological strategies in these species. While many odontocetes form resident populations with relatively small $N_e$ (Morin et al. 2025) and the potential for significant environmental variability, it may be that the ecology of mysticete populations, which tend cover large geographic expanses, increases connectivity and decreases temporal variability within the species globally, thus allowing mutation rate to decrease more rapidly than in odontocetes. 
 
 ### Logistical considerations {-}
 
 In addition to the evolutionary and demographic effects we observed on substitution rate, we found that many pipeline parameters can affect substitution rate estimates. In general, altering pipeline parameters tended to shift all estimates of substitution rate in the same direction, with minimal observed shifts in the relative position of substitution rates among species.
 
-Among pipeline effects on substitution rate, the choice of reference genome had the greatest effect on species-specific estimates of whole genome substitution rate, and the time since divergence from the reference genome made up a large portion of this variability. To our knowledge, this is the first report of a difference in substitution rate estimates based on the choice of reference sequence. Reference-driven differences in substitution rate observed in this study may be caused by several factors. Our results suggest that mutation rate accelerates and slows over time, and that cetacean mutation rates were higher in deep evolutionary time, slowed in mid-evolutionary time, and are marginally higher in shallow or contemporary evolutionary time. By comparing this pattern in mysticetes and odontocetes, we observed that the annual substitution rates of these two evolutionary lineages was not significantly different over deep evolutionary time, but differed significantly over intermediate and recent evolutionary time (Figure 1), suggesting that the annual substitution rates of each of these suborders may have embarked on differing evolutionary trajectories once they split from each other, resulting in the significantly lower annual substitution rates observed in contemporary mysticetes than in contemporary odontocetes. 
+Among pipeline effects on substitution rate, the choice of reference genome had the greatest effect on species-specific estimates of whole genome substitution rate, and the time since divergence from the reference genome made up a large portion of this variability. To our knowledge, this is the first report of a difference in substitution rate estimates based on the choice of reference sequence.
 
-The degree of variability driven by choice of reference genome - up to an order of magnitude in some cetacean species - brings with it the question of how to choose the correct reference genome for alignment of new genomic data. Because substitution rate estimates represent an average over the evolutionary time period since divergence from the reference species it may be best to choose a reference genome that reflects the time period of the question. For example, population genomics or other studies concerned with recent evolutionary time might choose a reference genome from a recently-diverged species, and estimate substitution rate based on the reference species for use in downstream analyses, e.g. PSMC or BEAST-generated divergence dates.
+Because the choice of reference genome can vary mutation rate estimates by up to an order of magnitude in some cetacean species, it is crucial to consider how best to select an appropriate reference genome for aligning new genomic data. Substitution rate estimates represent an average over the evolutionary time period since divergence from the reference species; it may therefore be important to choose a reference genome that reflects the time period of the study question. For example, population genomics or other studies concerned with processes occurring in recent evolutionary time might choose a reference genome from a recently diverged species, while comparative genomic studies might choose a reference genome from a deeply diverged species. Similarly, studies investigating adaptive divergence or local selection within a species may benefit from using a high-quality conspecific reference, while studies focused on phylogenetic inference, genome architecture evolution, or ancient divergence events may intentionally use a mutation rate estimated using a more distant reference in order to capture variability over the time frame of the study.
 
-Compared to whole-genome substitution rate estimates among reference genomes, estimates of substitution rates among chromosomes varied less, but still significantly. This variability in substitution rate among chromosomes was driven at least in part by chromosome size, with a pattern of lower substitution rates in larger chromosomes that has been observed in other taxa as well [@kunstner_etal10]. The significantly lower substitution rate observed in Chromosome X is likely driven at least in part by its shorter residence time in males, which contribute more mutations to their offspring than females [@giannelli_green00; @nachman_crowell00]. Interestingly, the opposite pattern is observed in birds, where the Z chromosome that has a shorter residence time in females nonetheless has a higher mutation rate than autosomal chromosomes [@Zhang2014a]. Finally, we observed higher substitution rates in coding regions than non-coding regions. These results, taken together, highlight the importance of choosing appropriate genomic regions when estimating mutation rates for use in conservation or evolutionary genomic studies.
+A question frequently encountered in developing a pipeline for sequencing alignment and processing is where to set the threshold of maximum read depth. While it is well known that read depths less than 10 can bias estimates of heterozygosity, the effect of very high read depths is not well documented. Regions with very high read depths may be an indication of misalignment or repeat copies that can lead to incorrect genotype calls (e.g., suppression of heterozygous genotypes in collapsed repeat regions). A question frequently encountered in developing a pipeline for sequencing alignment and processing is where to set the threshold of maximum read depth. While it is well known that read depths less than 10 can bias estimates of heterozygosty, the effect of very high read depths is not well documented. Regions with very high read depths may be an indication of misalignment or repeat copies that can lead to incorrect genotype calls (e.g., suppression of heterozygous genotypes in collapsed repeat regions). We found that mutation rate estimates were generally lower at very high read depths, and generally stabilized a maximum read depths greater than 150. At maximum read depth thresholds lower than 150, mutation rate varied on a per-species basis, although the effect was minimal compared to other pipeline parameters tested in this study. While this variability may be attributed to mean depth of coverage across species, we did not find that depth of coverage correlates with annual mutation rate estimates across species which likely precludes this as a contributor to the observed variability. We did find that most callable bases had read depths between 10 and ~150 (Supplemental Figure S2), and that relatively fewer callable bases were gained at read depths > ~200. To further understand the cause of this variability, we recommend examining high coverage genomic regions on a per-species basis to understand differing patterns of heterozygosity.
 
-Variability caused by other pipeline parameters (i.e. read depth, divergence date, and ancestral heterozygosity) were among the smallest effect sizes in the study. The effect of maximum read depth cutoff was primarily limited to maximum read depths < 150. The plateau in substitution rates at maximum read depths > 150 indicates that false polymorphisms are not likely to be introduced by genotyping error in regions with anomalously high read depths (up to 500). Conversely, capping read depth at a cutoff less than ~100-150 may negatively bias mutation rate estimates. Variation in divergence date estimates also had comparatively minimal effect on substitution rate variability, which indicates a high level of precision and convergence among our current estimates of divergence dates among cetacean species. However, divergence date was the only parameter to affect the relative position of species-specific mutation rate estimates, caused primarily by disagreement between published models and data regarding the divergence of Amazon river dolphin and long-finned pilot whale from the pygmy sperm whale.
+```{r test.correlation, eval = FALSE}
 
-Correcting for species-specific ancestral heterozygosity has a linearly predictable effect on substitution, because $\pi_{anc}$ is simply subtracted from estimated genomic divergence before dividing by divergence time. We expect that subtracting any value from genomic divergence will cause a significant effect on the estimated substitution rate; the magnitude of the effect is determined by the size of $\pi_{anc}$. Our dataset confirmed this expectation. Further, we found that correcting for species-specific genomic heterozygosity was comparable with mean and minimum contemporary cetacean genomic heterozygosity; correcting for heterozygosity in this way has a minimal, but significant, effect on substitution rate estimates. However, our estimates of contemporary cetacean genomic heterozygosity ranged by over an order of magnitude (min = `r het_summary$min_pi`, max = `r het_summary$max_pi`), and correcting for ancestral heterozygosity using larger values had a much larger effect on substitution rate estimates. Because species-specific ancestral heterozygosity is currently unknowable, it is important to carefully consider whether and how to account for ancestral heterozygosity when estimating species-specific substitution rates, and to clearly describe this correction in the methods of genomic studies.
+rd_mrate <- whole_mrate_data %>% 
+  filter(time_step == "year", div_est == "McG", Pimethod == "noPI") %>% 
+  left_join(mean_depth, by = c("abbrev" = "species", "reference" = "ref"))
+
+rd_mrate_cor <- cor.test(rd_mrate$rate, rd_mrate$mean_depth)
+```
+Substitution rates within the genome varied among chromosomes, but not between coding and non-coding regions. The variability in substitution rate among chromosomes was driven at least in part by chromosome size, with a pattern of lower substitution rates in larger chromosomes that has been observed in other taxa [@kunstner_etal10]. The significantly lower substitution rate observed in Chromosome X is likely driven at least in part by its shorter residence time in males, which contribute more mutations to their offspring than females [@giannelli_green00; @nachman_crowell00]. Interestingly, the opposite pattern is observed in birds, where the Z chromosome that has a shorter residence time in females nonetheless has a higher mutation rate than autosomal chromosomes [@Zhang2014a]. These results, suggest that genomic studies may refine their mutation rate estimates by targeting the specific chromosomes included in their studies. 
+
+Varying divergence date and ancestral heterozygosity had the smallest effect on mutation rate estimates. The minimal effect of varying divergence date estimates indicates a high level of precision and convergence among our current estimates of divergence dates among cetacean species [e.g., @lloyd_slater21; @kumar_etal17; @mcgowen_etal20]. Correcting for species-specific ancestral heterozygosity has a linearly predictable effect on substitution, because $\pi_{anc}$ is simply subtracted from estimated genomic divergence before dividing by divergence time. We expect that subtracting any value from genomic divergence will cause a significant effect on the estimated substitution rate; the magnitude of the effect is determined by the size of $\pi_{anc}$. Our dataset confirmed this expectation. No significant differences were found in substitution rates estimates made using species-specific genomic heterozygosity, mean heterozygosity, minimum heterozygosity, or no heterozygosity. The substitution rate estimated using maximum heterozygosity was significantly different from all other estimates. All heterozygsity estimates come from Morin et al. (2025); which reports an anomalously high heterozygosity for *K. breviceps* compared to all other cetaceans and drives the result reported here. Because species-specific ancestral heterozygosity is currently unknowable, it is important to carefully consider whether and how to account for ancestral heterozygosity when estimating species-specific substitution rates, and to clearly describe this correction in the methods of genomic studies.
 
 Although not directly targeted by this study, we found that substitution rates for the same species, estimated using the same method, differ based on whether they are estimated annually vs. generationally, with potentially profound effects on downstream interpretation of evolutionary relationships or conservation applications. Recent disagreement about whether mutation rates in mysticetes are larger or smaller than odontocetes [e.g.,  @Jackson2009; @suarez-menendez_etal23] may be at least partially explained by differences in the use of annual vs. generational mutation rate, and future studies will need to carefully consider the implications of each of these for the interpretation of their results.
 
@@ -601,21 +561,21 @@ Although not directly targeted by this study, we found that substitution rates f
 
 Recently, the development of a method to estimate mutation rate by quantifying the number of de novo germline mutations passed down through multi-generational family pedigrees has produced estimates that are considered more accurate and robust than estimates based on phylogenetic relationships [e.g. @bergeron_etal23; @suarez-menendez_etal23]. While this method remains subject to some of the same sources of error (e.g. sampling bias and postmortem DNA damage, genotyping error), pedigree-based mutation rate estimates allow for direct quantification of inherited mutations without the need for the estimation of parameters such as divergence date or generation time. Although the pedigree approach is a more direct way of estimating mutation rate, for most taxa - particularly elusive marine species - parent and offspring genomes are not available for direct comparison. Further, while using this method with a large sample size can produce an accurate estimate of generational mutation rate, translating that to an annual mutation rate estimate would require knowledge of the age of parents, which is often difficult or impossible to obtain. Pedigree-based estimates will reflect contemporary population demographics and the age of the parents, and may differ significantly from historical mutation rates; however, recent studies comparing the two methods indicate general agreement when comparisons are drawn between generational mutation rates only [@campbell_etal21].
 
-Our study includes two species - the blue and humpback whales - for which pedigree-based mutation rate has also been estimated [@suarez-menendez_etal23]. While sample size was limited in this study (N = 1 blue whale pedigree and N = 5 humpback whale pedigrees), the study provides good context for comparison among pedigree-based mutation rate estimates and phylogeny-based substitution rate estimates. 
+Our study includes two species - the blue and humpback whales - for which pedigree-based mutation rate has also been estimated [@suarez-menendez_etal23]. While sample size was limited in the pedigree study (N = 1 blue whale pedigree and N = 5 humpback whale pedigrees), the study provides good context for comparison among pedigree-based mutation rate estimates and phylogeny-based substitution rate estimates. 
 
-Interestingly, the phylogeny-based estimate of generational substitution rate most similar to pedigree-based estimates was obtained when blue whale sequence data was were aligned to the deeply-diverged hippopotamus ($\mu_{ped}$ = 1.24 x 10^-8^, CI: 0.85 x 10^-8^ to 1.63 x 10^-8^; mean hippo $\mu_{phy}$ = `r whole_mrate_data %>% filter(abbrev == "Bmus" & reference == "HipAmp" &time_step == "gen") %>% summarise(mean = mean(rate)) %>% pull(mean)`). All phylogeny-based estimates of generational whole genome subsitution rate in blue whales aligned to the North Atlantic right whale, regardless of divergence date or ancestral heterozygosity, were within the 95% confidence interval of the pedigree-based estimate from Suarez-Menendez et al. [-@suarez-menendez_etal23]. When aligned to the pygmy sperm whale, phylogeny-based generational substitution rate estimates (mean $\mu_{phy}$ = `r whole_mrate_data %>% filter(abbrev == "Bmus" & reference == "Kbre" &time_step == "gen") %>% summarise(mean = mean(rate)) %>% pull(mean)`)) were just below the 95% confidence interval from Suarez-Menendez et al. [-@suarez-menendez_etal23]. Given that the estimates in Suarez-Menendez et al. [-@suarez-menendez_etal23] were made using only one pedigree, it is possible that adding additional pedigrees will increase variability in pedigree-based estimates of mutation rate.
+The phylogeny-based estimate of generational substitution rate most similar to pedigree-based estimates was obtained when blue whale sequence data were aligned to the North Atlantic right whale ($\mu_{ped}$ = 1.24 x 10^-8^, 95% CI: 0.85 x 10^-8^ to 1.63 x 10^-8^; $\mu_{phy}$ = `r whole_mrate_data %>% filter(abbrev == "Bmus" & reference == "Egla" & time_step == "gen" & Pimethod == "noPI" & div_est == "McG") %>% pull(rate)`; Supplemental Table S3). All phylogeny-based estimates of generational whole genome substitution rate in blue whales aligned to the North Atlantic right whale, regardless of divergence date or ancestral heterozygosity, were within the 95% confidence interval of the pedigree-based estimate from Suarez-Menendez et al. [-@suarez-menendez_etal23]. When aligned to both the pygmy sperm whale and the hippo, $\mu_{phy}$ estimates were above the Suarez-Menendez et al. (2023) 95% CIs ($\mu_{phy}$ = `r whole_mrate_data %>% filter(abbrev == "Bmus" & reference == "Kbre" & time_step == "gen" & Pimethod == "noPI" & div_est == "McG") %>% pull(rate)` and `r whole_mrate_data %>% filter(abbrev == "Bmus" & reference == "HipAmp" & time_step == "gen" & Pimethod == "noPI" & div_est == "McG") %>% pull(rate)`, respectively; Supplemental Table S3), reflecting the larger mutation rates in deeper evolutionary time.
 
-Similarly, across five humpback whale pedigrees, Suarez-Menendez et al. [-@suarez-menendez_etal23] estimated a pedigree-based generational mutation rate of 1.12 × 10^−8^ (CI: 0.94 × 10^−8^ to 1.30 × 10^−8^). Again, the mean phylogeny-based generational substitution rate estimate for the humpback whales genome to the hippopotamus reference (1.17 x 10^-8^) was in close alignment with the pedigree-based mutation rate estimate. Mean phylogeny-based estimates of substitution rate were smaller by half when the humpback whale was aligned to the pygmy sperm whale (5.03 x 10^-9^) or North Atlantic right whale (6.9 x 10^-9^).
+Similarly, across five humpback whale pedigrees, Suarez-Menendez et al. [-@suarez-menendez_etal23] estimated a pedigree-based generational mutation rate of 1.12 × 10^−8^ (CI: 0.94 × 10^−8^ to 1.30 × 10^−8^). In this case, $\mu_{phy}$ was slightly below the 95% CI when using the North Atlantic right whale as a reference (0.87 x 10^−8^) and slightly above the 95% CI when using the pygmy sperm whale or hippo as a reference (1.2 x 10^−8^ and 1.7 x 10^−8^, respectively; Supplemental Table S3). In both cases, mutation rate estimates have been made using small samples sizes and may be biased; increasing sample size within species is an important next step toward an accurate estimate of species-specific mutation rates.
 
 ### Conclusions and Recommendations {-}
 
-Species-specific mutation rates evolve over time; cetacean mutation rates are affected by phylogeny and maximum lifespan, which are highly correlated within the order. Mysticetes, which trend toward longer-lived species, have lower annual mutation rates but similar generational mutation rates to odontocetes, highlighting the importance of using the same type of mutation rates when drawing comparison across species. Because mutation rate varies over time within an evolutionary lineage, the choice of reference species will have a large affect on estimates of heterozygosity and mutation rate; therefore, reference species should be carefully selected to reflect the timespan of the research question. While divergence date and ancestral heterozygosity estimates had smaller effects on mutation rate, we found evidence that the mutation rate varies along the genome; therefore the genomic regions included in a study - e.g. coding vs. non-coding regions or choice of chromosomes - will also affect our estimates of heterozygosity and mutation rate. In most population genetic studies, it is recommendable to include a large number of sites across the genome to better represent the genomic average. In targeted studies, it may be more effective to estimate heterozygosity or mutation rate across a carefully selected subset of the genome. Given the phylogenetic, demographic, genomic, and pipeline effects on variability in mutation rate demonstrated in this study, it is vital that genomic studies carefully consider how to process sequence data within the context of the targeted research question, and give consideration to the potential effects of pipeline parameters on the interpretation of their results.
+Species-specific mutation rates evolve over time; cetacean mutation rates are affected by phylogeny and maximum lifespan, which are highly correlated within the clade. Mysticetes, which trend toward longer-lived species, have lower annual mutation rates but similar generational mutation rates to odontocetes, highlighting the importance of using the same type of mutation rates when drawing comparison across species. Because mutation rate varies over time within an evolutionary lineage, the choice of reference species will have a large affect on estimates of heterozygosity and mutation rate; therefore, reference species should be carefully selected to reflect the timespan of the research question. While divergence date and ancestral heterozygosity estimates had smaller effects on mutation rate, we found evidence that the mutation rate varies along the genome; therefore the chromosomes included in a study will also affect our estimates of heterozygosity and mutation rate. In most population genetic studies, it is recommendable to include a large number of sites across the genome to better represent the genomic average. In targeted studies, it may be more effective to estimate heterozygosity or mutation rate across a carefully selected subset of the genome. Given the phylogenetic, demographic, genomic, and pipeline effects on variability in mutation rate demonstrated in this study, it is vital that genomic studies carefully consider how to process sequence data within the context of the targeted research question, and give consideration to the potential effects of pipeline parameters on the interpretation of their results.
 
-Because substitution rate variability among species within each suborder was minimal, we report mean substitution rates estimated using the pygmy sperm whale reference genome, divergence from McGowen et al. (2020), and no correction for ancestral heterozygosity for both odontocetes (annual = 2.49 x 10^-10^, generational = 4.8 x 10^-9^) and mysticetes (annual = 2.3 x 10^-10^, generational = 5.8 x 10^-9^). These estimates may be appropriate for use in studies of population genomics or "recent" evolutionary genomics. However, we recommend that any studies involving species not included in this study estimate a mutation rate using the method employed here; scripts for counting substitutions and estimating substitution rate are available at https://github.com/UW-WADE-lab/Mutation-rate-variability-in-cetaceans. Specific rates for each species and reference genome included in this study are reported in Supplemental Table S2. 
+Because substitution rate variability among species within each suborder was minimal, we report mean substitution rates estimated using the pygmy sperm whale reference genome, divergence from McGowen et al. (2020), and no correction for ancestral heterozygosity for both odontocetes (annual = 6.5 x 10^-10^, generational = 1.2 x 10^-8^) and mysticetes (annual = 5.7 x 10^-10^, generational = 1.4 x 10^-8^). These estimates may be appropriate for use in studies of population genomics or "recent" evolutionary genomics. However, we recommend that any studies involving species not included in this study estimate a mutation rate using the method employed here; scripts for counting substitutions and estimating substitution rate are available at https://github.com/UW-WADE-lab/Mutation-rate-variability-in-cetaceans. Specific rates for each species and reference genome included in this study are reported in Supplemental Table S3. 
 
 ## ACKNOWLEDGEMENTS {-}
 
-We appreciate the expert input and review of early drafts of this manuscript by multiple colleagues, including Dr. Annabel Beichman and Dr. Michael McGowen. High-quality genomic sequence data used in this study were made publicly available by the Cetacean Genomes Project in collaboration with the Vertebrate Genomes Project.
+We appreciate the expert input and review of early drafts of this manuscript by multiple colleagues, including Dr. Annabel Beichman and Dr. Michael McGowen. We also thank Dr. Jacqueline Robinson for providing publicly available and reproducible methods for mutation rate estimation from genomic data. High-quality genomic sequence data used in this study were made publicly available by the Cetacean Genomes Project in collaboration with the Vertebrate Genomes Project.
 
 ## DATA AVAILABILITY {-}
 
@@ -628,3 +588,38 @@ All genomic sequence data and reference genomes were accessed via NCBI or ENA us
 
 <br>
 
+Supplemental Table S1. Full sample metadata for each species and reference genome combination used in this study.
+
+Supplemental Table S2. Average read depth and % reads mapped for each species and reference genome combination used in this study.
+
+Supplemental Table S3. Species-specific whole genome annual and generational substitution rate estimates for each species-reference combination included in this study, using divergence dates from McGowen et al. (2020) and no correction for ancestral heterozygosity.
+
+
+
+```{r S2}
+supplemental_genome_data <- sample_table_data %>% 
+  rename("Species" = species, "Abbreviation" = abbreviation) %>% 
+  left_join(mean_depth, by = c("Abbreviation" = "species")) %>% 
+  left_join(map_summary, b = c("Abbreviation" = "Sample", "ref" = "Ref")) %>% 
+  dplyr::select(-c("TotalReads","MappedReads","TotalSites", "RefSites", "PercentMissing", "close.reference", Data.source, accession..,HiC.SRA, gen_time, lifespan, length_m, Abbreviation)) %>% 
+  rename("% reads mapped" = PercentMapped)
+
+write.csv(supplemental_genome_data, file = "Supplemental Table S2_coverage stats.csv")
+```
+
+
+```{r figS1, fig.align = "center", fig.width = 10, fig.height = 8, fig.cap = "Supplemental Figure S1. Top: Predicted annual substitution rate values by generation time and lifespan from linear model shown in Figure 2. Bottom: Predicted annual substitution rate values by generation time and asymptotic length from linear model shown in Figure 2."}
+
+mrate_gentime_lifespan_year_plot_supp / mrate_gentime_length_year_plot_supp
+
+```
+
+```{r figS2}
+
+ggplot(rd_snp) +
+  geom_bar(aes(x = DPMAX, y = bin_callable, fill = species), 
+           stat = "identity",
+           position = "dodge") +
+  theme_classic()
+
+```
