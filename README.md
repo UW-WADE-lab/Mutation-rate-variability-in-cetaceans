@@ -33,10 +33,10 @@ Scripts/count_variants_WG_mrate.slurm counts variants in each VCF file and repor
 
 ## Step 3: Calculate annual and generational substitution rate
 
-Scripts/whole_genome_mrate.R produces all whole genome substitution rate estimates used in this study.
-Script/mutation-rate-coding-noncoding.R produces substitution rate estimates for coding vs. noncoding regions
-Scripts/mrate_by_chromosome.R produces substitution rate estimates for each chromosome.
-Scripts/mrate_by_read_depth.R produces substitution rates estimates by read depth.
+- Scripts/whole_genome_mrate.R produces all whole genome substitution rate estimates used in this study.
+- Script/mutation-rate-coding-noncoding.R produces substitution rate estimates for coding vs. noncoding regions
+- Scripts/mrate_by_chromosome.R produces substitution rate estimates for each chromosome.
+- Scripts/mrate_by_read_depth.R produces substitution rates estimates by read depth.
 
 ## Step 4: Test for effects of divergence estimates, ancestral heterozygosity, reference genome, and read depth on rate variability
 
